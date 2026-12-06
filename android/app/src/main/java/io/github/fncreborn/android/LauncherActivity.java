@@ -181,22 +181,29 @@ public class LauncherActivity extends Activity {
         boolean installing = installer != null;
         boolean access = Storage.hasAllFilesAccess();
         boolean installed = Storage.isGameInstalled(this);
-        File game = Storage.gameFolder(this);
 
         StringBuilder text = new StringBuilder();
         if (installing) {
             text.append("Installing the game files...");
         } else if (installed) {
-            text.append("Game files: installed in ").append(game);
+            text.append("Game files: installed in the app's private storage.");
         } else {
             text.append("Game files: not installed.\n\n")
                     .append("Select the disc image (.iso) of your own copy of Fight Night Champion ")
-                    .append("for Xbox 360 (USA, Europe), or copy an already extracted game into\n")
-                    .append(game).append("\nAbout 5.5 GB is needed.");
+                    .append("for Xbox 360 (USA, Europe). The game files are copied into the ")
+                    .append("app's private storage; about 5.5 GB is needed.");
+        }
+        File oldGame = Storage.oldGameFolder(this);
+        if (oldGame != null && !installing) {
+            text.append("\n\nAn older copy of the game files is in\n").append(oldGame)
+                    .append(installed ? "\nIt is no longer used; delete it to free the space."
+                                      : "\nThis version reads them from private storage, so "
+                                              + "select your disc image again. Afterwards you "
+                                              + "can delete the old folder.");
         }
         if (!access && !installing) {
-            text.append("\n\nWithout file access the game is kept in the app's own folder, ")
-                    .append("which file managers cannot open.");
+            text.append("\n\nWithout file access, saves, settings and the log are kept in the ")
+                    .append("app's own folder, which file managers cannot open.");
         }
         String driver = GpuDriver.displayName(this);
         text.append("\n\nGPU driver: ").append(driver != null ? driver : "system");

@@ -54,6 +54,7 @@ public class GameActivity extends SDLActivity {
         // settings; it has to be set before SDL starts the game's thread.
         try {
             Os.setenv("FNC_HOME", Storage.home(this).getAbsolutePath(), true);
+            Os.setenv("FNC_GAME", Storage.gameFolder(this).getAbsolutePath(), true);
             // A custom Vulkan driver installed from the launcher: the runtime
             // hands these to libadrenotools when it opens Vulkan.
             File driver = GpuDriver.library(this);
