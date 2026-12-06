@@ -36,6 +36,21 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Your own release key, kept outside the repository. Point
+        // FNC_SIGNING_PROPERTIES at a properties file with storeFile,
+        // storePassword, keyAlias and keyPassword. Without it the release
+        // APK is left unsigned.
+        def signingFile = System.getenv('FNC_SIGNING_PROPERTIES')
+        if (signingFile && new File(signingFile).isFile()) {
+            def props = new Properties()
+            new File(signingFile).withInputStream { props.load(it) }
+            release {
+                storeFile new File(props.getProperty('storeFile'))
+                storePassword props.getProperty('storePassword')
+                keyAlias props.getProperty('keyAlias')
+                keyPassword props.getProperty('keyPassword')
+            }
+        }
     }
 
     sourceSets {
@@ -61,6 +76,9 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            if (signingConfigs.findByName('release')) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
