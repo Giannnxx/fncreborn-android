@@ -22,9 +22,8 @@ Tested on a Retroid Pocket 6. Gameplay runs fine.
 
 ### Known issues
 
-- The sound crackles and drops out for short moments, with both audio
-  outputs (AAudio and OpenSL ES).
-- Cutscenes, including the intro, play slower than they should.
+- Now and then Android shows "FNC Reborn isn't responding" while the game keeps
+  playing normally. Tap **Wait**; the game is not affected.
 
 ## Requirements
 
