@@ -18,7 +18,13 @@ For the Windows version, use [FNC Reborn](https://github.com/whompay/FNCReborn).
 
 ## Status
 
-Tested on a Retroid Pocket 6, where it works.
+Tested on a Retroid Pocket 6. Gameplay runs fine.
+
+### Known issues
+
+- The sound crackles and drops out for short moments, with both audio
+  outputs (AAudio and OpenSL ES).
+- Cutscenes, including the intro, play slower than they should.
 
 ## Requirements
 
