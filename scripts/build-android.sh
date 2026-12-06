@@ -35,6 +35,10 @@ if git -C "$SDK_SRC" apply --check "$ROOT/patches/rexglue-sdk-android.patch" 2>/
     step "Applying patches/rexglue-sdk-android.patch"
     git -C "$SDK_SRC" apply "$ROOT/patches/rexglue-sdk-android.patch"
 fi
+if git -C "$SDK_SRC" apply --check "$ROOT/patches/rexglue-sdk-audio-pacing.patch" 2>/dev/null; then
+    step "Applying patches/rexglue-sdk-audio-pacing.patch"
+    git -C "$SDK_SRC" apply "$ROOT/patches/rexglue-sdk-audio-pacing.patch"
+fi
 
 if [ ! -f "$ADRENOTOOLS/CMakeLists.txt" ]; then
     step "Fetching libadrenotools"
