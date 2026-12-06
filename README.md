@@ -32,6 +32,26 @@ driver.
 - An ARM64 Android 13 (or newer) device with Vulkan. An Adreno GPU with a
   Mesa Turnip driver is what the port is tested with.
 
+### Checking your disc
+
+The port only works with one version of the game: Fight Night Champion
+(USA, Europe), disc version. To check your dump before building:
+
+```sh
+sha256sum your-disc.iso
+sha1sum default.xex
+```
+
+| File | Expected |
+|---|---|
+| `.iso` (SHA-256) | `75e9d3eaa8440a24bfe1052b6e051f2a29df189ddbe854969c1406e31d2e8242` |
+| `default.xex` (SHA-1) | `498796af783f0d598bbda166b6bc8d518edf8428` |
+| `default.xex` (size) | 16,887,808 bytes |
+
+The `.iso` hash only matches a dump made the same way (a full disc dump and a
+trimmed XISO of the same disc give different hashes). If yours differs, check
+`default.xex` instead: that is what the build and the app check.
+
 ## Building
 
 ```sh
