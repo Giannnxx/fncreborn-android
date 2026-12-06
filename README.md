@@ -18,8 +18,7 @@ For the Windows version, use [FNC Reborn](https://github.com/whompay/FNCReborn).
 
 ## Status
 
-Experimental. Tested on one phone with an Adreno 740 GPU, using a Mesa Turnip
-driver.
+Tested on a Retroid Pocket 6, where it works.
 
 ## Requirements
 
@@ -112,13 +111,16 @@ The launcher sets the most useful ones. All of them are also in
 
 | Launcher button | Effect |
 |---|---|
-| Frame rate limit | 30 (the original), 40, 50, 60 or 120 fps |
+| Frame rate limit | 30 (the original, recommended), 40, 50, 60 or 120 fps |
 | Rendering resolution | 1280 x 720 or 2560 x 1440 |
 | Upscaling | FSR 1, CAS or bilinear |
 | Texture readback | Fast (default), careful or full. Off breaks clothing and skin |
 | Controls | Remap buttons, or switch to a Nintendo layout (A/B and X/Y swapped) |
 | Frame rate counter | Shows the frame rate above the game |
 | Audio buffer | Larger values fix crackling sound and add delay |
+
+Frame rates above 30 can be buggy or not work at all. Keep the limit at 30
+unless you want to experiment.
 
 ## How it works
 
