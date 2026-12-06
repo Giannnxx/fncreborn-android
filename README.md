@@ -8,9 +8,8 @@ The game's PowerPC code is statically recompiled with the
 [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) and runs as a native app
 with a Vulkan renderer, not under an emulator.
 
-**This repository contains no game code or data, and no ready-made APK.** The
-APK contains code recompiled from the game, so you build it yourself, from your
-own disc, and must not share it.
+**This repository contains no game code or data, and the APK contains no game
+assets.** You need your own disc: the app installs the game's files from it.
 
 > FNC Reborn Android is a fan project. It is not affiliated with, endorsed by or
 > sponsored by Electronic Arts, EA Sports, Microsoft or Whompay.
@@ -19,8 +18,7 @@ For the Windows version, use [FNC Reborn](https://github.com/whompay/FNCReborn).
 
 ## Status
 
-Experimental. Tested on one phone with an Adreno 740 GPU, using a Mesa Turnip
-driver.
+Tested on a Retroid Pocket 6, where it works.
 
 ## Requirements
 
@@ -52,6 +50,12 @@ The `.iso` hash only matches a dump made the same way (a full disc dump and a
 trimmed XISO of the same disc give different hashes). If yours differs, check
 `default.xex` instead: that is what the build and the app check.
 
+## Installing
+
+Download `FNCReborn-android.apk` from the
+[latest release](https://github.com/zorcerer/fncreborn-android/releases/latest)
+and install it, or build it yourself (below). Then follow [Playing](#playing).
+
 ## Building
 
 ```sh
@@ -67,6 +71,25 @@ steps are skipped when you run a script again.
 
 The APK ends up in `dist/FNCReborn-android-debug.apk`. Install it with
 `adb install dist/FNCReborn-android-debug.apk`.
+
+### Release builds
+
+`scripts/build-android.sh release` builds a release APK. To sign it with your
+own key, keep the key outside the repository and point `FNC_SIGNING_PROPERTIES`
+at a properties file describing it:
+
+```properties
+storeFile=/path/to/release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+```sh
+FNC_SIGNING_PROPERTIES=~/keys/fncreborn.properties scripts/build-android.sh release
+```
+
+Without it the APK is left unsigned (`dist/FNCReborn-android-release.apk`).
 
 ## Playing
 
@@ -88,13 +111,16 @@ The launcher sets the most useful ones. All of them are also in
 
 | Launcher button | Effect |
 |---|---|
-| Frame rate limit | 30 (the original), 40, 50, 60 or 120 fps |
+| Frame rate limit | 30 (the original, recommended), 40, 50, 60 or 120 fps |
 | Rendering resolution | 1280 x 720 or 2560 x 1440 |
 | Upscaling | FSR 1, CAS or bilinear |
 | Texture readback | Fast (default), careful or full. Off breaks clothing and skin |
 | Controls | Remap buttons, or switch to a Nintendo layout (A/B and X/Y swapped) |
 | Frame rate counter | Shows the frame rate above the game |
 | Audio buffer | Larger values fix crackling sound and add delay |
+
+Frame rates above 30 can be buggy or not work at all. Keep the limit at 30
+unless you want to experiment.
 
 ## How it works
 
@@ -123,11 +149,11 @@ Include your device, GPU and driver, and attach `FNCReborn/FNCReborn.log`.
 
 ## Legal
 
-This project distributes only original source code, configuration files and
-patches to the BSD-licensed ReXGlue SDK. It does not include, and must not be
-used to distribute, any part of Fight Night Champion: no disc images, game
-files, recompiled code, built APKs or executables. Dump your own disc.
-Requests for or links to game files will be removed.
+This repository contains only original source code, configuration files and
+patches to the BSD-licensed ReXGlue SDK. Neither the repository nor the release
+APKs include any game assets: no disc images or game files. You must provide
+the files from your own legally acquired copy of the game. Requests for or
+links to game files will be removed.
 
 FNC Reborn Android is a work based on **FNC Reborn by Whompay** and, like it,
 is released under the [Apache License 2.0](LICENSE). The [NOTICE](NOTICE) file

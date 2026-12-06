@@ -28,3 +28,8 @@ config/generated/
 
 # Logs copied from a device for debugging
 /log/
+
+# Signing keys and their passwords never go in the repository
+*.jks
+*.keystore
+keystore.properties

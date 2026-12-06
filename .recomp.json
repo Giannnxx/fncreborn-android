@@ -33,5 +33,5 @@
   "help": [
     "Testing on more Android devices and GPUs"
   ],
-  "notes": "Android port of FNC Reborn by Whompay. Built from your own disc; the repository contains no game code or data and no APK."
+  "notes": "Android port of FNC Reborn by Whompay. Contains no game assets; requires your own disc."
 }
