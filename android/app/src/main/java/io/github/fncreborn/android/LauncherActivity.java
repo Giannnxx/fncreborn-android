@@ -74,6 +74,7 @@ public class LauncherActivity extends Activity {
     private Button fpsButton;
     private Button audioDumpButton;
     private Button audioBufferButton;
+    private Button audioDriverButton;
     private Button turnipButton;
     private ProgressBar progress;
     private IsoInstaller installer;
@@ -125,8 +126,12 @@ public class LauncherActivity extends Activity {
             GameActivity.setShowFps(this, !GameActivity.showFps(this));
             refresh();
         });
-        audioBufferButton = addButton(column, "",
-                v -> cycle(GameSettings.AUDIO_BUFFER, AUDIO_BUFFERS));
+        audioBufferButton = addButton(column, "", v -> cycleAudioBuffer());
+        audioDriverButton = addButton(column, "", v -> {
+            GameActivity.setAudioDriver(this,
+                    GameActivity.audioDriver(this).isEmpty() ? "openslES" : "");
+            refresh();
+        });
         audioDumpButton = addButton(column, "",
                 v -> cycle(GameSettings.AUDIO_DUMP_SECONDS, AUDIO_DUMP_SECONDS));
         profileButton = addButton(column, "", v -> {
@@ -231,6 +236,9 @@ public class LauncherActivity extends Activity {
                         : audioBuffer > AUDIO_BUFFERS[0] ? " (safest against rough sound)"
                                 : " (least delay)"));
         audioBufferButton.setEnabled(!installing);
+        audioDriverButton.setText("Audio output: " + (GameActivity.audioDriver(this).isEmpty()
+                ? "AAudio (default)" : "OpenSL ES (try against crackling)"));
+        audioDriverButton.setEnabled(!installing);
         turnipButton.setText("Turnip driver rendering: " + TURNIP_MODES[turnipMode()][1]);
         turnipButton.setEnabled(!installing);
         frameRateButton.setEnabled(!installing);
@@ -338,6 +346,23 @@ public class LauncherActivity extends Activity {
             }
         }
         return UPSCALERS.length - 1;
+    }
+
+    /**
+     * Next audio buffer size. The game only queues audio_maxqframes frames of
+     * 256 samples; a device buffer larger than that queue is half silence and
+     * slows the sound, and with it the cutscenes, which follow the sound. So
+     * the queue is set to twice the buffer.
+     */
+    private void cycleAudioBuffer() {
+        cycle(GameSettings.AUDIO_BUFFER, AUDIO_BUFFERS);
+        int buffer = GameSettings.get(this, GameSettings.AUDIO_BUFFER, AUDIO_BUFFERS[0]);
+        try {
+            GameSettings.set(this, GameSettings.AUDIO_QUEUE, Math.min(64, Math.max(8, buffer / 128)));
+        } catch (IOException e) {
+            message = e.getMessage() != null ? e.getMessage() : e.toString();
+            refresh();
+        }
     }
 
     private void cycleUpscaler() {
