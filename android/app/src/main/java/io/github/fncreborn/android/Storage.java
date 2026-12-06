@@ -10,7 +10,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-/** Where the game files, saves, settings and log live on the device. */
+/**
+ * Where the game files, saves, settings and log live on the device. The game
+ * files go to the app's private storage: shared storage is read through
+ * Android's FUSE layer, which made streamed sound and cutscenes run dry. Saves,
+ * settings and the log stay in the FNCReborn folder, where the user can reach
+ * them.
+ */
 final class Storage {
     private Storage() {}
 
@@ -32,7 +38,13 @@ final class Storage {
     }
 
     static File gameFolder(Context context) {
-        return new File(home(context), "game");
+        return new File(context.getFilesDir(), "game");
+    }
+
+    /** Where versions up to 0.1.1 installed the game files; null when there is no copy there. */
+    static File oldGameFolder(Context context) {
+        File old = new File(home(context), "game");
+        return new File(old, "default.xex").isFile() ? old : null;
     }
 
     static boolean isGameInstalled(Context context) {

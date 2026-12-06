@@ -101,14 +101,20 @@ Without it the APK is left unsigned (`dist/FNCReborn-android-release.apk`).
 
 1. Open FNC Reborn and tap **Allow file access**.
 2. Tap **Select disc image (.iso)** and pick the `.iso` of your own disc. The
-   app copies the game files to `FNCReborn/game` on your device's storage.
-   Only the disc version this port was made with is accepted.
+   app copies the game files (about 5.5 GB) into its private storage, which
+   Android reads faster than shared storage. Only the disc version this port
+   was made with is accepted.
 3. Optional: tap **Install GPU driver (.zip)** to use a Turnip driver package
    (the format other Android emulators use).
 4. Tap **Start game**.
 
 A controller is needed; the game has no touch controls. Saves, settings and
 the log (`FNCReborn.log`) are in the `FNCReborn` folder.
+
+Uninstalling the app removes the game files with it; select your disc image
+again after reinstalling. Versions up to 0.1.1 put the game files in
+`FNCReborn/game`. After updating, select your disc image once more, then delete
+that folder to free the space.
 
 ### Settings
 

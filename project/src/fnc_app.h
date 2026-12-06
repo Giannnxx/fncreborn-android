@@ -72,6 +72,11 @@ class FncApp : public rex::ReXApp {
     // FNC_HOME before the game's thread starts.
     if (const char* home = std::getenv("FNC_HOME")) {
       const std::filesystem::path root(home);
+      // The app installs the game files in its private storage and says
+      // where in FNC_GAME.
+      if (const char* game = std::getenv("FNC_GAME"); game && paths.game_data_root.empty()) {
+        paths.game_data_root = game;
+      }
       if (paths.game_data_root.empty()) {
         paths.game_data_root = root / "game";
       }
