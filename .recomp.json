@@ -3,16 +3,35 @@
   "game": "Fight Night Champion",
   "system": "Xbox 360",
   "type": "recomp",
-  "original": { "region": "USA, Europe", "revision": "1.0" },
-  "project": "FNC Reborn",
-  "status": "playable",
-  "targets": ["Windows"],
-  "toolchain": "ReXGlue SDK",
-  "approach": "Static recompilation of the PowerPC code to x86-64, Direct3D 12 renderer",
-  "maintainers": [{ "name": "whompay", "link": "https://github.com/whompay" }],
-  "links": [
-    { "label": "GitHub", "url": "https://github.com/whompay/FNCReborn" }
+  "original": {
+    "region": "USA, Europe",
+    "revision": "1.0"
+  },
+  "project": "FNC Reborn Android",
+  "status": "in-progress",
+  "targets": [
+    "Android"
   ],
-  "help": ["Testing on older and low-end PCs"],
-  "notes": "Menus, Fight Now, Legacy and Champion modes, Create a Fighter and saves work, with sound, 60 FPS and higher, a Settings > DISPLAY tab and a camera behind your boxer. Built from your own disc; the repository contains no game code or data."
+  "toolchain": "ReXGlue SDK",
+  "approach": "Static recompilation of the PowerPC code to ARM64, Vulkan renderer",
+  "maintainers": [
+    {
+      "name": "zorcerer",
+      "link": "https://github.com/zorcerer"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/zorcerer/fncreborn-android"
+    },
+    {
+      "label": "Based on FNC Reborn by Whompay",
+      "url": "https://github.com/whompay/FNCReborn"
+    }
+  ],
+  "help": [
+    "Testing on more Android devices and GPUs"
+  ],
+  "notes": "Android port of FNC Reborn by Whompay. Built from your own disc; the repository contains no game code or data and no APK."
 }

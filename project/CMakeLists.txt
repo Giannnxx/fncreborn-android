@@ -1,5 +1,7 @@
 # FNC Reborn - builds FNCReborn.exe from the ReXGlue SDK, the code generated from
 # your own copy of the game (see scripts/setup.ps1) and the sources in src/.
+#
+# Modified in 2026 by zorcerer for FNC Reborn Android (see NOTICE).
 cmake_minimum_required(VERSION 3.25)
 project(fnc LANGUAGES C CXX)
 
@@ -44,25 +46,48 @@ target_compile_options(fnc_recomp PRIVATE ${FNC_RECOMP_OPTIONS})
 # ---------------------------------------------------------------------------
 # FNCReborn.exe
 # ---------------------------------------------------------------------------
-add_executable(fnc WIN32
+set(FNC_SOURCES
     src/main.cpp
     src/fnc_hooks.cpp
     src/fnc_sampler.cpp
     src/fnc_fps_overlay.cpp
+    src/fnc_perf_log.cpp
+    src/fnc_profiler_posix.cpp
+    src/fnc_android_jni.cpp
     src/fnc_settings_menu.cpp
     src/player_camera.cpp
 )
+if(ANDROID)
+    # An Android app is a shared library that SDL's activity loads as
+    # libmain.so and enters through SDL_main.
+    add_library(fnc SHARED ${FNC_SOURCES})
+else()
+    add_executable(fnc WIN32 ${FNC_SOURCES})
+endif()
 if(WIN32)
     target_sources(fnc PRIVATE res/FNCReborn.rc)
 endif()
-# The target keeps the recompiler's project name; the program is FNCReborn.exe.
-set_target_properties(fnc PROPERTIES OUTPUT_NAME FNCReborn)
+# The target keeps the recompiler's project name; the program is FNCReborn.exe
+# (libmain.so on Android).
+if(ANDROID)
+    set_target_properties(fnc PROPERTIES OUTPUT_NAME main)
+else()
+    set_target_properties(fnc PROPERTIES OUTPUT_NAME FNCReborn)
+endif()
 target_include_directories(fnc PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${FNC_GENERATED_DIR})
 target_link_libraries(fnc PRIVATE fnc_recomp rex::runtime)
 # Adds the SDK's app entry point and copies the SDK's DLLs next to the exe.
 rexglue_configure_target(fnc)
+
+# FSR 1 and CAS output scaling. Has to match how the SDK was built
+# (REXGLUE_ENABLE_FSR1): the switch changes types in the SDK's presenter
+# header, which this target's app sources include.
+option(FNC_ENABLE_FSR1 "The SDK was built with REXGLUE_ENABLE_FSR1" OFF)
+if(FNC_ENABLE_FSR1)
+    target_compile_definitions(fnc PRIVATE REX_HAS_FIDELITYFX_SDK=1)
+endif()
 
 # ---------------------------------------------------------------------------
 # CPU level of the recompiled code
@@ -74,6 +99,11 @@ rexglue_configure_target(fnc)
 # -ffp-contract=off keeps the game's separate multiplies and adds unfused, so
 # results stay bit-exact.
 set(FNC_CPU_LEVEL "auto" CACHE STRING "Recompiled code CPU level: auto, v3, v2 or sse41")
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
+    # ARM64 (Android): fused multiply-add is part of the base instruction set,
+    # so there are no CPU levels to choose from.
+    set(FNC_CPU_LEVEL "arm64")
+endif()
 set(FNC_CPU_LEVEL_USED "${FNC_CPU_LEVEL}")
 if(FNC_CPU_LEVEL STREQUAL "auto")
     try_run(FNC_CPU_PROBE_RUN FNC_CPU_PROBE_COMPILED
@@ -89,7 +119,9 @@ if(FNC_CPU_LEVEL STREQUAL "auto")
     message(STATUS "Recompiled code CPU level (auto): ${FNC_CPU_LEVEL_USED}")
 endif()
 foreach(_t fnc fnc_recomp)
-    if(FNC_CPU_LEVEL_USED STREQUAL "v3")
+    if(FNC_CPU_LEVEL_USED STREQUAL "arm64")
+        target_compile_options(${_t} PRIVATE -march=armv8.2-a -ffp-contract=off)
+    elseif(FNC_CPU_LEVEL_USED STREQUAL "v3")
         target_compile_options(${_t} PRIVATE -march=x86-64-v3 -ffp-contract=off)
     elseif(FNC_CPU_LEVEL_USED STREQUAL "v2")
         target_compile_options(${_t} PRIVATE -march=x86-64-v2 -ffp-contract=off)
@@ -98,11 +130,18 @@ foreach(_t fnc fnc_recomp)
         target_compile_options(${_t} PRIVATE -msse4.1 -ffp-contract=off)
     endif()
 endforeach()
-if(NOT FNC_CPU_LEVEL_USED STREQUAL "v3")
+if(NOT FNC_CPU_LEVEL_USED STREQUAL "v3" AND NOT FNC_CPU_LEVEL_USED STREQUAL "arm64")
     # No FMA3: replace the runtime's slow software std::fma in the recompiled
     # code with an exact fast path (first in the precompiled header).
     target_precompile_headers(fnc_recomp PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src/fast_fma.h" "${FNC_GENERATED_DIR}/fnc_pch.h")
 else()
     target_precompile_headers(fnc_recomp PRIVATE "${FNC_GENERATED_DIR}/fnc_pch.h")
+endif()
+# Cheaper "interrupts off" sections: redefines three macros of the generated
+# header, so it has to come after it.
+option(FNC_FAST_GLOBAL_LOCK "Spin briefly instead of sleeping on the global lock in game code" ON)
+if(FNC_FAST_GLOBAL_LOCK)
+    target_precompile_headers(fnc_recomp PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/fast_global_lock.h")
 endif()

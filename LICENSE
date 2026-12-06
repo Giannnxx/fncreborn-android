@@ -205,5 +205,5 @@
 
 This license covers the original files in this repository. It does not cover
 Fight Night Champion or any file extracted or generated from it, and it does not
-change the license of the ReXGlue SDK, which patches/rexglue-sdk.patch modifies
+change the license of the ReXGlue SDK, which the patches in patches/ modify
 (see THIRD_PARTY_NOTICES.md).

@@ -1,13 +1,25 @@
 // FNC Reborn - application class (window, paths, overlays).
 //
 // Customize your app by overriding virtual hooks from rex::ReXApp.
+//
+// Modified in 2026 by zorcerer for FNC Reborn Android (see NOTICE).
 
 #pragma once
 
+#include <cstdlib>
+#include <filesystem>
+
+#include <rex/cvar.h>
 #include <rex/rex_app.h>
+#include <rex/ui/overlay/achievement_notification.h>
+
+REXCVAR_DECLARE(bool, fnc_achievement_toasts);  // src/fnc_fps_overlay.cpp
 
 namespace fnc_prof {
 void Start(const void* func_mappings);  // src/fnc_sampler.cpp
+}
+namespace fnc_perf {
+void Start();  // src/fnc_perf_log.cpp ([FNC-PERF] lines in the log)
 }
 namespace rex::ui { class ImGuiDrawer; class Window; }
 namespace fnc_fps {
@@ -34,16 +46,41 @@ class FncApp : public rex::ReXApp {
     // Crash reporter; the sampling profiler only runs when a "profile_on" file sits next to
     // FNCReborn.exe.
     fnc_prof::Start(PPCImageConfig.func_mappings);
+    fnc_perf::Start();
   }
   void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {
     if (window()) window()->SetTitle("FNC Reborn");
     fnc_fps::Install(drawer, window());
   }
   // std::unique_ptr<rex::ui::ImGuiDialog> CreateAchievementsOverlay() override;
-  // std::unique_ptr<rex::ui::AchievementNotificationDialog>
-  // CreateAchievementNotificationDialog() override;
+  std::unique_ptr<rex::ui::AchievementNotificationDialog> CreateAchievementNotificationDialog()
+      override {
+    // The pop-up is an overlay that stays registered for the whole run, and
+    // while any overlay is registered the window thread redraws the screen at
+    // the display's rate instead of once per game frame. On a handheld those
+    // redraws take GPU time away from the game.
+    if (!REXCVAR_GET(fnc_achievement_toasts)) {
+      return nullptr;
+    }
+    return rex::ReXApp::CreateAchievementNotificationDialog();
+  }
   // void OnShutdown() override {}
   void OnConfigurePaths(rex::PathConfig& paths) override {
+#if defined(__ANDROID__)
+    // On Android there is no folder "next to the exe": the launcher picks the
+    // FNCReborn folder (game files, saves, settings, log) and passes it in
+    // FNC_HOME before the game's thread starts.
+    if (const char* home = std::getenv("FNC_HOME")) {
+      const std::filesystem::path root(home);
+      if (paths.game_data_root.empty()) {
+        paths.game_data_root = root / "game";
+      }
+      paths.user_data_root = root / "user";
+      paths.cache_root = root / "user" / "cache";
+      paths.config_path = root / "FNCReborn.toml";
+      return;
+    }
+#endif
     auto exe_dir = rex::filesystem::GetExecutableFolder();
     {
       // A relative game_data_root is relative to the exe, not to wherever the

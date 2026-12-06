@@ -2,6 +2,8 @@
 // F11: toggle windowed / fullscreen.
 // FPS = the game's own frame swaps per second (counted in rexgpu-xenos.dll),
 // averaged over half a second, so it shows what the game is really doing.
+//
+// Modified in 2026 by zorcerer for FNC Reborn Android (see NOTICE).
 
 #include <atomic>
 #include <chrono>
@@ -10,6 +12,7 @@
 #include <memory>
 
 #include <imgui.h>
+#include <rex/cvar.h>
 #include <rex/ui/imgui_dialog.h>
 #include <rex/ui/keybinds.h>
 #include <rex/ui/window.h>
@@ -22,7 +25,21 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#else
+#include <dlfcn.h>
 #endif
+
+#if defined(__ANDROID__)
+#define FNC_ACHIEVEMENT_TOASTS_DEFAULT false
+#else
+#define FNC_ACHIEVEMENT_TOASTS_DEFAULT true
+#endif
+REXCVAR_DEFINE_BOOL(fnc_achievement_toasts, FNC_ACHIEVEMENT_TOASTS_DEFAULT, "Game",
+                    "Show a pop-up when an achievement is unlocked. Costs frame rate on a slow "
+                    "GPU: with it the screen is redrawn at the display's rate, not the game's.");
+
+REXCVAR_DEFINE_BOOL(fnc_show_fps, false, "Game",
+                    "Show the frame rate counter from the start (F1 switches it on a keyboard)");
 
 namespace fnc_fps {
 namespace {
@@ -39,7 +56,15 @@ SwapCountFn GetSwapCounter() {
   }
   return fn;
 #else
-  return nullptr;
+  static SwapCountFn fn = nullptr;
+  if (!fn) {
+    // The GPU plugin was loaded by its full path; this finds it by name among
+    // the libraries already in the process.
+    if (void* plugin = dlopen("librexgpu-xenos.so", RTLD_NOLOAD | RTLD_LAZY)) {
+      fn = reinterpret_cast<SwapCountFn>(dlsym(plugin, "fnc_gpu_swap_count"));
+    }
+  }
+  return fn;
 #endif
 }
 
@@ -85,7 +110,38 @@ std::unique_ptr<FpsOverlay> g_overlay;
 
 }  // namespace
 
+// The GPU backend's work counters (rex/graphics/fnc_gpu_counters.h); false
+// where the plugin does not export them.
+bool GpuCounters(uint64_t* out, uint32_t count) {
+#ifdef _WIN32
+  (void)out;
+  (void)count;
+  return false;
+#else
+  using CountersFn = uint32_t (*)(uint64_t*, uint32_t);
+  static CountersFn fn = nullptr;
+  if (!fn) {
+    if (void* plugin = dlopen("librexgpu-xenos.so", RTLD_NOLOAD | RTLD_LAZY)) {
+      fn = reinterpret_cast<CountersFn>(dlsym(plugin, "fnc_gpu_counters"));
+    }
+  }
+  return fn && fn(out, count) >= count;
+#endif
+}
+
+bool SwapCount(uint64_t& count) {
+  SwapCountFn swaps = GetSwapCounter();
+  if (!swaps) {
+    return false;
+  }
+  count = swaps();
+  return true;
+}
+
 void Install(rex::ui::ImGuiDrawer* drawer, rex::ui::Window* window) {
+  if (REXCVAR_GET(fnc_show_fps)) {
+    g_overlay = std::make_unique<FpsOverlay>(drawer);
+  }
   rex::ui::RegisterBind("bind_fps_counter", "F1", "Toggle FPS counter", [drawer] {
     if (g_overlay) {
       g_overlay.reset();

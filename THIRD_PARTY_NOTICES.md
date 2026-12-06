@@ -1,15 +1,18 @@
 # Third-party notices
 
 This repository does not bundle any third-party code or binaries. During the
-build, `scripts/setup.ps1` downloads the ReXGlue SDK and its dependencies (git
-submodules) and compiles them on your machine. The resulting files in `build`
-and `dist` are covered by the licenses below. If you redistribute any built
-files, you are responsible for complying with them.
+build, `scripts/setup.ps1` (Windows) or `scripts/setup-linux.sh` and
+`scripts/build-android.sh` (Android) download the ReXGlue SDK and its
+dependencies (git submodules) and compile them on your machine. The resulting
+files in `build` and `dist` are covered by the licenses below. If you
+redistribute any built files, you are responsible for complying with them.
 
 ## ReXGlue SDK
 
-https://github.com/rexglue/rexglue-sdk — `patches/rexglue-sdk.patch` is a
-modification of this software and is distributed under the same license:
+https://github.com/rexglue/rexglue-sdk — the patches in `patches/` are
+modifications of this software and are distributed under the same license.
+`patches/rexglue-sdk-android.patch` also contains code from Buku313's Android
+fork of the SDK, which carries this same license:
 
 ```
 Copyright (c) 2026, Tom Clay <tomc@tctechstuff.com>
@@ -74,6 +77,18 @@ project's full license text is in its folder there.
 
 The list reflects the SDK version pinned in `scripts/setup.ps1`; the SDK's own
 repository is authoritative.
+
+## Android build
+
+The Android version (`scripts/build-android.sh`, `android/`) additionally uses:
+
+| Component | License | Use |
+|---|---|---|
+| [rexglue-skate3-android](https://github.com/Buku313/rexglue-skate3-android) by Buku313 | BSD (the SDK's license) | Android platform sources and the custom driver loading in `patches/rexglue-sdk-android.patch` |
+| [libadrenotools](https://github.com/bylaws/libadrenotools) by Billy Laws | BSD-2-Clause | Loads user-supplied Vulkan drivers; fetched during the build and shipped in the APK |
+| Android SDK, NDK and Gradle by Google | [Android SDK License](https://developer.android.com/studio/terms), Apache-2.0 | Build tools, installed into `build/android` by `scripts/install-android-sdk.sh`; the NDK's `libc++_shared.so` (Apache-2.0 with LLVM exception) is shipped in the APK |
+| SDL's Android activity (`org.libsdl.app`) | Zlib | Compiled into the APK from the SDL checkout the SDK uses |
+| [FidelityFX](https://github.com/GPUOpen-Effects) CAS and FSR 1 by AMD | MIT | Output scaling (`present_effect`); the compiled shaders are part of the SDK and enabled by `patches/rexglue-sdk-fsr1.patch` |
 
 ## Game data
 

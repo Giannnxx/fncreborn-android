@@ -10,18 +10,17 @@ Thanks for helping out. A few ground rules:
 
 ## Reporting bugs
 
-Include where in the game it happens, what you expected, and your CPU, GPU and
-driver version. Attach `dist/FNCReborn.log` and, after a crash,
-`dist/FNCReborn_crash.txt`. A screenshot you took yourself is fine.
+Include where in the game it happens, what you expected, and your device, GPU
+and GPU driver. Attach `FNCReborn/FNCReborn.log` from the device's storage. A
+screenshot you took yourself is fine. Problems with the Windows version belong
+in [FNC Reborn](https://github.com/whompay/FNCReborn).
 
 ## Making changes
 
 - Game-specific behaviour goes in `project/src` (function overrides) or
   `config/fnc_manifest.toml` (recompiler configuration).
-- Changes to the SDK go in `patches/rexglue-sdk.patch`. To update it, edit the
-  SDK checkout in `build/rexglue-sdk` and run
-  `git -C build/rexglue-sdk diff > patches/rexglue-sdk.patch`, then rebuild with
-  `del build\stamps\sdk` followed by `setup.bat`.
-- After changing the manifest, run `setup.bat -Clean` so the code is
-  regenerated.
+- Changes to the SDK go in the patches in `patches/`. Android-only changes go
+  in `patches/rexglue-sdk-android.patch`, which is applied last by
+  `scripts/build-android.sh`.
+- Android app changes go in `android/`.
 - Keep comments short and factual: what a hook does and why it is needed.

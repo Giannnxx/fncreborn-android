@@ -20,3 +20,11 @@ installer/target/
 
 # Written by the recompiler next to the manifest
 config/generated/
+
+# Android build outputs
+/android/.gradle/
+/android/app/build/
+/android/local.properties
+
+# Logs copied from a device for debugging
+/log/

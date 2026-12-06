@@ -15,10 +15,13 @@
 // so we borrow a real int-valued setting ("donor", learned from the game's own
 // calls) through the manager, check the returned Apt value is a fresh int
 // (type 7 in the low 7 bits of +4, value at +8) and overwrite its value.
+//
+// Modified in 2026 by zorcerer for FNC Reborn Android (see NOTICE).
 
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <mutex>
@@ -131,6 +134,12 @@ std::filesystem::path TomlPath() {
   wchar_t buf[MAX_PATH];
   DWORD n = GetModuleFileNameW(nullptr, buf, MAX_PATH);
   return std::filesystem::path(std::wstring(buf, n)).parent_path() / "FNCReborn.toml";
+#elif defined(__ANDROID__)
+  // The launcher passes the FNCReborn folder in FNC_HOME (see fnc_app.h).
+  if (const char* home = std::getenv("FNC_HOME")) {
+    return std::filesystem::path(home) / "FNCReborn.toml";
+  }
+  return "FNCReborn.toml";
 #else
   return "FNCReborn.toml";
 #endif

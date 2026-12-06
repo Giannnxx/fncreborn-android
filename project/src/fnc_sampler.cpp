@@ -4,6 +4,8 @@
 // when it is inside a DLL (runtime, kernel), which game function called it.
 // The profiler only runs when a file named "profile_on" exists next to FNCReborn.exe.
 // Crash reports (with the game function that crashed) go to FNCReborn_crash.txt.
+//
+// Modified in 2026 by zorcerer for FNC Reborn Android (see NOTICE).
 
 #include <algorithm>
 #include <atomic>
@@ -31,6 +33,10 @@
 #pragma comment(lib, "winmm.lib")
 extern "C" __declspec(dllimport) UINT WINAPI timeBeginPeriod(UINT uPeriod);
 #endif
+
+namespace fnc_posix_prof {
+void Start(const void* func_mappings);  // src/fnc_profiler_posix.cpp
+}
 
 namespace fnc_prof {
 
@@ -365,7 +371,7 @@ void Start(const void* func_mappings) {
   if (!std::filesystem::exists(dir / "profile_on", ec)) return;
   std::thread(SamplerMain).detach();
 #else
-  (void)func_mappings;
+  fnc_posix_prof::Start(func_mappings);
 #endif
 }
 
