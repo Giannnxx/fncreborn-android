@@ -38,6 +38,16 @@ public class GameActivity extends SDLActivity {
                 .putBoolean("show_fps", show).apply();
     }
 
+    /** SDL's Android audio driver: "" for SDL's choice (AAudio) or "openslES". */
+    static String audioDriver(Context context) {
+        return context.getSharedPreferences("ui", Context.MODE_PRIVATE).getString("audio_driver", "");
+    }
+
+    static void setAudioDriver(Context context, String driver) {
+        context.getSharedPreferences("ui", Context.MODE_PRIVATE).edit()
+                .putString("audio_driver", driver).apply();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // The native side reads FNC_HOME to find the game files, saves and
@@ -54,6 +64,14 @@ public class GameActivity extends SDLActivity {
                         getApplicationInfo().nativeLibraryDir + "/", true);
                 Os.setenv("REX_VULKAN_DRIVER_TMP_DIR", getCodeCacheDir().getAbsolutePath() + "/",
                         true);
+            }
+            // SDL reads its audio driver from the environment when the game
+            // opens audio. Unset, it picks AAudio.
+            String audio = audioDriver(this);
+            if (audio.isEmpty()) {
+                Os.unsetenv("SDL_AUDIO_DRIVER");
+            } else {
+                Os.setenv("SDL_AUDIO_DRIVER", audio, true);
             }
             String turnip = GpuDriver.turnipMode(this);
             if (!turnip.isEmpty()) {
