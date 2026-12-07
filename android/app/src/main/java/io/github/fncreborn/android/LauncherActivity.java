@@ -9,13 +9,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.provider.Settings;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
@@ -65,17 +63,17 @@ public class LauncherActivity extends Activity {
     private Button cancelButton;
     private Button driverButton;
     private Button systemDriverButton;
-    private Button frameRateButton;
-    private Button resolutionButton;
-    private Button queuedFramesButton;
-    private Button upscalerButton;
-    private Button readbackButton;
-    private Button profileButton;
-    private Button fpsButton;
-    private Button audioDumpButton;
-    private Button audioBufferButton;
-    private Button audioDriverButton;
-    private Button turnipButton;
+    private Ui.Row frameRateButton;
+    private Ui.Row resolutionButton;
+    private Ui.Row queuedFramesButton;
+    private Ui.Row upscalerButton;
+    private Ui.Row readbackButton;
+    private Ui.Row profileButton;
+    private Ui.Row fpsButton;
+    private Ui.Row audioDumpButton;
+    private Ui.Row audioBufferButton;
+    private Ui.Row audioDriverButton;
+    private Ui.Row turnipButton;
     private ProgressBar progress;
     private IsoInstaller installer;
     private String message = "";
@@ -84,57 +82,75 @@ public class LauncherActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        LinearLayout column = new LinearLayout(this);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        column.setPadding(pad, pad, pad, pad);
+        LinearLayout column = Ui.page(this);
+        Ui.header(this, column, "FNC Reborn", "Fight Night Champion for Android");
 
-        TextView title = new TextView(this);
-        title.setText("FNC Reborn");
-        title.setTextSize(28);
-        column.addView(title);
-
-        status = new TextView(this);
-        status.setTextSize(16);
-        status.setPadding(0, pad / 2, 0, pad / 2);
-        column.addView(status);
-
+        status = Ui.card(this, column);
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(1000);
-        column.addView(progress, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.GOLD));
+        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        progressParams.topMargin = Ui.dp(this, 12);
+        column.addView(progress, progressParams);
 
-        accessButton = addButton(column, "Allow file access", v -> requestAllFilesAccess());
-        installButton = addButton(column, "Select disc image (.iso)", v -> pickFile(REQUEST_PICK_ISO));
-        cancelButton = addButton(column, "Cancel", v -> {
+        startButton = Ui.button(this, column, "Start game", true, v -> startGame());
+        accessButton = Ui.button(this, column, "Allow file access", false,
+                v -> requestAllFilesAccess());
+        installButton = Ui.button(this, column, "Select disc image (.iso)", false,
+                v -> pickFile(REQUEST_PICK_ISO));
+        cancelButton = Ui.button(this, column, "Cancel", false, v -> {
             if (installer != null) {
                 installer.cancel.set(true);
             }
         });
-        startButton = addButton(column, "Start game", v -> startGame());
-        // Settings are buttons that step through their values, so a controller
+
+        // Settings are rows that step through their values, so a controller
         // can change them with A alone.
-        frameRateButton = addButton(column, "", v -> cycle(GameSettings.FRAME_RATE, FRAME_RATES));
-        resolutionButton = addButton(column, "", v -> cycle(GameSettings.RESOLUTION_SCALE, SCALES));
-        queuedFramesButton = addButton(column, "",
+        Ui.section(this, column, "Graphics");
+        frameRateButton = Ui.row(this, column, "Frame rate limit",
+                v -> cycle(GameSettings.FRAME_RATE, FRAME_RATES));
+        resolutionButton = Ui.row(this, column, "Rendering resolution",
+                v -> cycle(GameSettings.RESOLUTION_SCALE, SCALES));
+        upscalerButton = Ui.row(this, column, "Upscaling", v -> cycleUpscaler());
+        queuedFramesButton = Ui.row(this, column, "Frames queued for the GPU",
                 v -> cycle(GameSettings.FRAMES_IN_FLIGHT, QUEUED_FRAMES));
-        upscalerButton = addButton(column, "", v -> cycleUpscaler());
-        readbackButton = addButton(column, "", v -> cycleReadback());
-        addButton(column, "Controls", v -> startActivity(new Intent(this, ControlsActivity.class)));
-        fpsButton = addButton(column, "", v -> {
+        readbackButton = Ui.row(this, column, "Texture readback", v -> cycleReadback());
+        fpsButton = Ui.row(this, column, "Frame rate counter", v -> {
             GameActivity.setShowFps(this, !GameActivity.showFps(this));
             refresh();
         });
-        audioBufferButton = addButton(column, "", v -> cycleAudioBuffer());
-        audioDriverButton = addButton(column, "", v -> {
+
+        Ui.section(this, column, "Audio");
+        audioDriverButton = Ui.row(this, column, "Audio output", v -> {
             GameActivity.setAudioDriver(this,
                     GameActivity.audioDriver(this).isEmpty() ? "openslES" : "");
             refresh();
         });
-        audioDumpButton = addButton(column, "",
+        audioBufferButton = Ui.row(this, column, "Audio buffer", v -> cycleAudioBuffer());
+
+        Ui.section(this, column, "Controls");
+        Ui.button(this, column, "Remap buttons", false,
+                v -> startActivity(new Intent(this, ControlsActivity.class)));
+
+        Ui.section(this, column, "GPU driver");
+        driverButton = Ui.button(this, column, "Install GPU driver (.zip)", false,
+                v -> pickFile(REQUEST_PICK_DRIVER));
+        systemDriverButton = Ui.button(this, column, "Use the system GPU driver", false, v -> {
+            GpuDriver.remove(this);
+            message = "";
+            refresh();
+        });
+        turnipButton = Ui.row(this, column, "Turnip rendering", v -> {
+            GpuDriver.setTurnipMode(this,
+                    TURNIP_MODES[(turnipMode() + 1) % TURNIP_MODES.length][0]);
+            refresh();
+        });
+
+        Ui.section(this, column, "Diagnostics");
+        audioDumpButton = Ui.row(this, column, "Record game audio",
                 v -> cycle(GameSettings.AUDIO_DUMP_SECONDS, AUDIO_DUMP_SECONDS));
-        profileButton = addButton(column, "", v -> {
+        profileButton = Ui.row(this, column, "Profiler", v -> {
             try {
                 boolean on = !GameSettings.getFlag(this, GameSettings.PROFILE, false);
                 GameSettings.setFlag(this, GameSettings.PROFILE, on);
@@ -145,30 +161,6 @@ public class LauncherActivity extends Activity {
             }
             refresh();
         });
-        turnipButton = addButton(column, "", v -> {
-            GpuDriver.setTurnipMode(this,
-                    TURNIP_MODES[(turnipMode() + 1) % TURNIP_MODES.length][0]);
-            refresh();
-        });
-        driverButton = addButton(column, "Install GPU driver (.zip)", v -> pickFile(REQUEST_PICK_DRIVER));
-        systemDriverButton = addButton(column, "Use the system GPU driver", v -> {
-            GpuDriver.remove(this);
-            message = "";
-            refresh();
-        });
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(column);
-        setContentView(scroll);
-    }
-
-    private Button addButton(LinearLayout parent, String label, View.OnClickListener action) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setOnClickListener(action);
-        parent.addView(button, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return button;
     }
 
     @Override
@@ -186,9 +178,9 @@ public class LauncherActivity extends Activity {
         if (installing) {
             text.append("Installing the game files...");
         } else if (installed) {
-            text.append("Game files: installed in the app's private storage.");
+            text.append("Ready to play.");
         } else {
-            text.append("Game files: not installed.\n\n")
+            text.append("Game files not installed yet.\n\n")
                     .append("Select the disc image (.iso) of your own copy of Fight Night Champion ")
                     .append("for Xbox 360 (USA, Europe). The game files are copied into the ")
                     .append("app's private storage; about 5.5 GB is needed.");
@@ -206,7 +198,7 @@ public class LauncherActivity extends Activity {
                     .append("app's own folder, which file managers cannot open.");
         }
         String driver = GpuDriver.displayName(this);
-        text.append("\n\nGPU driver: ").append(driver != null ? driver : "system");
+        text.append("\n\nGPU driver: ").append(driver != null ? driver : "system driver");
         if (!message.isEmpty()) {
             text.append("\n\n").append(message);
         }
@@ -218,43 +210,35 @@ public class LauncherActivity extends Activity {
         progress.setVisibility(installing ? View.VISIBLE : View.GONE);
         startButton.setEnabled(installed && !installing);
         int frameRate = GameSettings.get(this, GameSettings.FRAME_RATE, 30);
-        frameRateButton.setText("Frame rate limit: " + frameRate + " fps"
-                + (frameRate == 30 ? " (original)" : ""));
+        frameRateButton.set(frameRate + " fps", frameRate == 30
+                ? "The original, recommended"
+                : "Above 30 can be buggy, and knockouts happen more often");
         int scale = GameSettings.get(this, GameSettings.RESOLUTION_SCALE, 1);
-        resolutionButton.setText("Rendering resolution: " + (1280 * scale) + " x " + (720 * scale)
-                + (scale == 1 ? " (original)" : ""));
-        upscalerButton.setText("Upscaling: " + UPSCALERS[upscaler()][1]);
-        upscalerButton.setEnabled(!installing);
-        readbackButton.setText("Texture readback: " + READBACK_LABELS[readback()]);
-        readbackButton.setEnabled(!installing);
-        profileButton.setText("Profiler (writes to FNCReborn.log): "
-                + (GameSettings.getFlag(this, GameSettings.PROFILE, false) ? "on" : "off"));
-        profileButton.setEnabled(!installing);
-        fpsButton.setText("Frame rate counter: " + (GameActivity.showFps(this) ? "on" : "off"));
-        fpsButton.setEnabled(!installing);
-        int dump = GameSettings.get(this, GameSettings.AUDIO_DUMP_SECONDS, 0);
-        audioDumpButton.setText(dump > 0
-                ? "Record game audio: first " + dump + " s, to audio_dump.wav"
-                : "Record game audio: off");
-        audioDumpButton.setEnabled(!installing);
-        int audioBuffer = GameSettings.get(this, GameSettings.AUDIO_BUFFER, AUDIO_BUFFERS[0]);
-        audioBufferButton.setText("Audio buffer: " + Math.round(audioBuffer / 48.0) + " ms"
-                + (audioBuffer == AUDIO_BUFFERS[0] ? " (default)"
-                        : audioBuffer > AUDIO_BUFFERS[0] ? " (safest against rough sound)"
-                                : " (least delay)"));
-        audioBufferButton.setEnabled(!installing);
-        audioDriverButton.setText("Audio output: " + (GameActivity.audioDriver(this).isEmpty()
-                ? "AAudio (default)" : "OpenSL ES (try against crackling)"));
-        audioDriverButton.setEnabled(!installing);
-        turnipButton.setText("Turnip driver rendering: " + TURNIP_MODES[turnipMode()][1]);
-        turnipButton.setEnabled(!installing);
-        frameRateButton.setEnabled(!installing);
-        resolutionButton.setEnabled(!installing);
+        resolutionButton.set((1280 * scale) + " x " + (720 * scale),
+                scale == 1 ? "The original" : null);
+        upscalerButton.set(UPSCALERS[upscaler()][1]);
         int queued = GameSettings.get(this, GameSettings.FRAMES_IN_FLIGHT, QUEUED_FRAMES[0]);
-        queuedFramesButton.setText("Frames queued for the GPU: " + queued
-                + (queued <= 1 ? " (least input lag)"
-                        : queued == 2 ? " (default)" : " (smoothest, most input lag)"));
-        queuedFramesButton.setEnabled(!installing);
+        queuedFramesButton.set(String.valueOf(queued), queued <= 1 ? "Least input lag"
+                : queued == 2 ? "Default" : "Smoothest, most input lag");
+        readbackButton.set(READBACK_LABELS[readback()]);
+        fpsButton.set(GameActivity.showFps(this) ? "On" : "Off");
+        audioDriverButton.set(GameActivity.audioDriver(this).isEmpty() ? "AAudio" : "OpenSL ES",
+                GameActivity.audioDriver(this).isEmpty() ? "Default" : null);
+        int audioBuffer = GameSettings.get(this, GameSettings.AUDIO_BUFFER, AUDIO_BUFFERS[0]);
+        audioBufferButton.set(Math.round(audioBuffer / 48.0) + " ms",
+                audioBuffer == AUDIO_BUFFERS[0] ? "Default"
+                        : audioBuffer > AUDIO_BUFFERS[0] ? "More delay" : "Least delay");
+        turnipButton.set(TURNIP_MODES[turnipMode()][1], "Only for a Mesa Turnip driver");
+        int dump = GameSettings.get(this, GameSettings.AUDIO_DUMP_SECONDS, 0);
+        audioDumpButton.set(dump > 0 ? "First " + dump + " s" : "Off",
+                dump > 0 ? "Saved as audio_dump.wav in the FNCReborn folder" : null);
+        profileButton.set(GameSettings.getFlag(this, GameSettings.PROFILE, false) ? "On" : "Off",
+                "Writes timings to FNCReborn.log");
+        for (View row : new View[] {frameRateButton, resolutionButton, upscalerButton,
+                queuedFramesButton, readbackButton, fpsButton, audioDriverButton,
+                audioBufferButton, turnipButton, audioDumpButton, profileButton}) {
+            row.setEnabled(!installing);
+        }
         driverButton.setVisibility(!installing ? View.VISIBLE : View.GONE);
         systemDriverButton.setVisibility(!installing && driver != null ? View.VISIBLE : View.GONE);
         if (installed && !installing) {
