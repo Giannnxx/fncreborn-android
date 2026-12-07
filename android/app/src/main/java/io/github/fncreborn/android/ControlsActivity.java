@@ -2,14 +2,11 @@ package io.github.fncreborn.android;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.IOException;
@@ -49,21 +46,11 @@ public class ControlsActivity extends Activity {
         super.onCreate(savedInstanceState);
         parse(GameSettings.getText(this, GameSettings.BUTTON_MAP));
 
-        LinearLayout column = new LinearLayout(this);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        column.setPadding(pad, pad, pad, pad);
+        LinearLayout column = Ui.page(this);
+        Ui.header(this, column, "Controls", "Which controller button acts as which game button");
+        hint = Ui.card(this, column);
 
-        TextView title = new TextView(this);
-        title.setText("Controls");
-        title.setTextSize(28);
-        column.addView(title);
-
-        hint = new TextView(this);
-        hint.setTextSize(16);
-        hint.setPadding(0, pad / 2, 0, pad / 2);
-        column.addView(hint);
+        Ui.section(this, column, "Layout");
 
         addButton(column, "Xbox layout (default)", () -> {
             map.clear();
@@ -73,6 +60,7 @@ public class ControlsActivity extends Activity {
             parse(NINTENDO_LAYOUT);
             save();
         });
+        Ui.section(this, column, "Buttons");
         for (int i = 0; i < INPUTS.length; i++) {
             final int row = i;
             rows[i] = addButton(column, "", () -> {
@@ -81,22 +69,13 @@ public class ControlsActivity extends Activity {
                 refresh();
             });
         }
-        addButton(column, "Done", this::finish);
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(column);
-        setContentView(scroll);
+        Ui.section(this, column, " ");
+        Ui.button(this, column, "Done", true, v -> finish());
         refresh();
     }
 
     private Button addButton(LinearLayout parent, String label, Runnable action) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setAllCaps(false);
-        button.setOnClickListener(v -> action.run());
-        parent.addView(button, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return button;
+        return Ui.button(this, parent, label, false, v -> action.run());
     }
 
     private void parse(String text) {

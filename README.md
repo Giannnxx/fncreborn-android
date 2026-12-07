@@ -131,7 +131,9 @@ The launcher sets the most useful ones. All of them are also in
 | Audio buffer | Larger values fix crackling sound and add delay |
 
 Frame rates above 30 can be buggy or not work at all. Keep the limit at 30
-unless you want to experiment.
+unless you want to experiment. The game's fight logic was made for 30 updates
+per second; above that it runs more often, and knockouts happen noticeably
+more often than they should.
 
 ## How it works
 
