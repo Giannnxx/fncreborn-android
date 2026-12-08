@@ -46,8 +46,13 @@ public class LauncherActivity extends Activity {
     };
 
     private static final String[] READBACK_LABELS = {
-        "fast (default)", "careful (slower)", "full (slowest)",
-        "off (test: clothing and skin may break)",
+        "fast", "careful", "full", "off",
+    };
+    private static final String[] READBACK_NOTES = {
+        "Fighters and ring ropes can disappear for a moment",
+        "Default",
+        "Slowest",
+        "Test only: clothing and skin may break",
     };
     // Mesa Turnip only: TU_DEBUG value and label. Turnip normally decides per
     // render pass whether to render in tiles or straight to memory.
@@ -81,6 +86,8 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        useCarefulReadbackOnce();
 
         LinearLayout column = Ui.page(this);
         Ui.header(this, column, "FNC Reborn", "Fight Night Champion for Android");
@@ -220,7 +227,7 @@ public class LauncherActivity extends Activity {
         int queued = GameSettings.get(this, GameSettings.FRAMES_IN_FLIGHT, QUEUED_FRAMES[0]);
         queuedFramesButton.set(String.valueOf(queued), queued <= 1 ? "Least input lag"
                 : queued == 2 ? "Default" : "Smoothest, most input lag");
-        readbackButton.set(READBACK_LABELS[readback()]);
+        readbackButton.set(READBACK_LABELS[readback()], READBACK_NOTES[readback()]);
         fpsButton.set(GameActivity.showFps(this) ? "On" : "Off");
         audioDriverButton.set(GameActivity.audioDriver(this).isEmpty() ? "AAudio" : "OpenSL ES",
                 GameActivity.audioDriver(this).isEmpty() ? "Default" : null);
@@ -381,6 +388,29 @@ public class LauncherActivity extends Activity {
             return 2;
         }
         return GameSettings.getFlag(this, GameSettings.READBACK_SKIP, false) ? 0 : 1;
+    }
+
+    /**
+     * Up to 1.0.0 the settings file started with "fast" readback, which skips
+     * copies the game sometimes needs: fighters and the ring ropes could vanish
+     * for a moment. Switches an existing "fast" setting to "careful" once; a
+     * user who picks "fast" again afterwards keeps it.
+     */
+    private void useCarefulReadbackOnce() {
+        android.content.SharedPreferences prefs = getSharedPreferences("ui", MODE_PRIVATE);
+        if (prefs.getBoolean("readback_careful_default", false)) {
+            return;
+        }
+        try {
+            if (Storage.isGameInstalled(this) || new File(Storage.home(this), "FNCReborn.toml").isFile()) {
+                if (readback() == 0) {
+                    GameSettings.setFlag(this, GameSettings.READBACK_SKIP, false);
+                }
+            }
+            prefs.edit().putBoolean("readback_careful_default", true).apply();
+        } catch (IOException e) {
+            // Tried again on the next start.
+        }
     }
 
     private void cycleReadback() {
