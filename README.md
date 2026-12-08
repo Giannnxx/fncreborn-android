@@ -125,7 +125,7 @@ The launcher sets the most useful ones. All of them are also in
 | Frame rate limit | 30 (the original, recommended), 40, 50, 60 or 120 fps |
 | Rendering resolution | 1280 x 720 or 2560 x 1440 |
 | Upscaling | FSR 1, CAS or bilinear |
-| Texture readback | Fast (default), careful or full. Off breaks clothing and skin |
+| Texture readback | Careful (default), fast or full. Fast can make fighters and the ring ropes disappear for a moment; off breaks clothing and skin |
 | Controls | Remap buttons, or switch to a Nintendo layout (A/B and X/Y swapped) |
 | Frame rate counter | Shows the frame rate above the game |
 | Audio buffer | Larger values fix crackling sound and add delay |
