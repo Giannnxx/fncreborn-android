@@ -59,6 +59,10 @@ if git -C "$SDK_SRC" apply --check "$ROOT/patches/rexglue-sdk-vulkan-render-pass
     step "Applying patches/rexglue-sdk-vulkan-render-passes.patch"
     git -C "$SDK_SRC" apply "$ROOT/patches/rexglue-sdk-vulkan-render-passes.patch"
 fi
+if git -C "$SDK_SRC" apply --check "$ROOT/patches/rexglue-sdk-utility-drives.patch" 2>/dev/null; then
+    step "Applying patches/rexglue-sdk-utility-drives.patch"
+    git -C "$SDK_SRC" apply "$ROOT/patches/rexglue-sdk-utility-drives.patch"
+fi
 
 step "Building the SDK"
 # The SDK needs std::expected, which libstdc++ only offers to clang 19 and
