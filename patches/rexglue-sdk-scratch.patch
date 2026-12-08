@@ -1,0 +1,36 @@
+--- a/src/system/runtime.cpp
++++ b/src/system/runtime.cpp
+@@ -33,6 +33,8 @@
+ REXCVAR_DEFINE_STRING(update_data_root, "", "Runtime", "Override update data path");
+ REXCVAR_DEFINE_STRING(cache_root, "", "Runtime", "Override shader cache path");
+ REXCVAR_DEFINE_STRING(metadata_root, "", "Runtime", "Override metadata path");
++REXCVAR_DEFINE_BOOL(mount_scratch, true, "Runtime",
++                    "Mount scratch: in user_data_root/scratch (some games record replays there)");
+ 
+ namespace rex {
+ 
+@@ -336,6 +338,24 @@
+     }
+   }
+ 
++  // Mount user_data_root/scratch as scratch:\, as Xenia's mount_scratch does.
++  // Fight Night Champion records its instant replays there; without the
++  // device the game turns replays off.
++  if (REXCVAR_GET(mount_scratch) && !user_data_root_.empty()) {
++    auto abs_scratch_root = std::filesystem::absolute(user_data_root_) / "scratch";
++    auto scratch_device =
++        std::make_unique<rex::filesystem::HostPathDevice>("\\SCRATCH", abs_scratch_root, false);
++    if (!scratch_device->Initialize()) {
++      REXSYS_ERROR("Runtime::SetupVfs: Failed to initialize scratch path {}",
++                   abs_scratch_root.string());
++    } else if (!file_system_->RegisterDevice(std::move(scratch_device))) {
++      REXSYS_ERROR("Runtime::SetupVfs: Failed to register scratch device");
++    } else {
++      file_system_->RegisterSymbolicLink("scratch:", "\\SCRATCH");
++      REXSYS_DEBUG("  Mounted {} at scratch:", abs_scratch_root.string());
++    }
++  }
++
+   // Setup NullDevice for raw HDD partition accesses
+   // Cache/STFC code baked into games tries reading/writing to these
+   // Using a NullDevice returns success to all IO requests, allowing games
