@@ -1,3 +1,43 @@
+--- a/src/filesystem/virtual_file_system.cpp
++++ b/src/filesystem/virtual_file_system.cpp
+@@ -133,6 +133,14 @@
+   auto relative_path = normalized_path.substr(device->mount_path().size());
+   auto* entry = device->ResolvePath(relative_path);
+ 
++  // The first scratch: accesses go to the log at info level, to see whether
++  // the game records its instant replays there.
++  static int scratch_logged = 0;
++  if (scratch_logged < 64 && rex::string::utf8_starts_with_case(path, "scratch:")) {
++    ++scratch_logged;
++    REXFS_INFO("VFS scratch: '{}' -> {}", path, entry ? "found" : "not found");
++  }
++
+   if (entry) {
+     if (had_symlink) {
+       REXFS_TRACE("VFS resolved '{}' via symlink '{}' on device '{}' -> '{}'", path,
+--- a/src/kernel/xboxkrnl/xboxkrnl_ob.cpp
++++ b/src/kernel/xboxkrnl/xboxkrnl_ob.cpp
+@@ -180,7 +180,20 @@
+   if (rex::string::utf8_starts_with(path, u8"\\??\\")) {
+     path = path.substr(4);  // Strip the full qualifier
+   }
++  if (rex::string::utf8_starts_with(path, u8"\\System??\\")) {
++    path = path.substr(10);
++  }
++
++  // As in Xenia: a link the host already set up (scratch:) wins over the one
++  // the game makes for its own device, and the game is told it succeeded.
++  std::string existing;
++  if (REX_KERNEL_FS()->FindSymbolicLink(path, existing)) {
++    REXKRNL_INFO("ObCreateSymbolicLink({} => {}): kept existing link to {}", path, target,
++                 existing);
++    return X_STATUS_SUCCESS;
++  }
+ 
++  REXKRNL_INFO("ObCreateSymbolicLink({} => {})", path, target);
+   if (!REX_KERNEL_FS()->RegisterSymbolicLink(path, target)) {
+     return X_STATUS_UNSUCCESSFUL;
+   }
 --- a/src/system/runtime.cpp
 +++ b/src/system/runtime.cpp
 @@ -33,6 +33,8 @@
