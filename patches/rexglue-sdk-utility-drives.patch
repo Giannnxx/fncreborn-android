@@ -1,15 +1,16 @@
 --- a/src/filesystem/virtual_file_system.cpp
 +++ b/src/filesystem/virtual_file_system.cpp
-@@ -133,6 +133,14 @@
+@@ -133,6 +133,15 @@
    auto relative_path = normalized_path.substr(device->mount_path().size());
    auto* entry = device->ResolvePath(relative_path);
  
-+  // The first scratch: accesses go to the log at info level, to see whether
-+  // the game records its instant replays there.
-+  static int scratch_logged = 0;
-+  if (scratch_logged < 64 && rex::string::utf8_starts_with_case(path, "scratch:")) {
-+    ++scratch_logged;
-+    REXFS_INFO("VFS scratch: '{}' -> {}", path, entry ? "found" : "not found");
++  // The first scratch: and cache: accesses go to the log at info level, to
++  // see whether the game records its instant replays there.
++  static int utility_logged = 0;
++  if (utility_logged < 128 && (rex::string::utf8_starts_with_case(path, "scratch:") ||
++                               rex::string::utf8_starts_with_case(path, "cache"))) {
++    ++utility_logged;
++    REXFS_INFO("VFS utility drive: '{}' -> {}", path, entry ? "found" : "not found");
 +  }
 +
    if (entry) {
@@ -40,37 +41,63 @@
    }
 --- a/src/system/runtime.cpp
 +++ b/src/system/runtime.cpp
-@@ -33,6 +33,8 @@
+@@ -33,6 +33,10 @@
  REXCVAR_DEFINE_STRING(update_data_root, "", "Runtime", "Override update data path");
  REXCVAR_DEFINE_STRING(cache_root, "", "Runtime", "Override shader cache path");
  REXCVAR_DEFINE_STRING(metadata_root, "", "Runtime", "Override metadata path");
 +REXCVAR_DEFINE_BOOL(mount_scratch, true, "Runtime",
 +                    "Mount scratch: in user_data_root/scratch (some games record replays there)");
++REXCVAR_DEFINE_BOOL(mount_cache, true, "Runtime",
++                    "Mount cache:, cache0: and cache1: in user_data_root (some games record replays there)");
  
  namespace rex {
  
-@@ -336,6 +338,24 @@
+@@ -336,6 +340,36 @@
      }
    }
  
-+  // Mount user_data_root/scratch as scratch:\, as Xenia's mount_scratch does.
-+  // Fight Night Champion records its instant replays there; without the
-+  // device the game turns replays off.
-+  if (REXCVAR_GET(mount_scratch) && !user_data_root_.empty()) {
-+    auto abs_scratch_root = std::filesystem::absolute(user_data_root_) / "scratch";
-+    auto scratch_device =
-+        std::make_unique<rex::filesystem::HostPathDevice>("\\SCRATCH", abs_scratch_root, false);
-+    if (!scratch_device->Initialize()) {
-+      REXSYS_ERROR("Runtime::SetupVfs: Failed to initialize scratch path {}",
-+                   abs_scratch_root.string());
-+    } else if (!file_system_->RegisterDevice(std::move(scratch_device))) {
-+      REXSYS_ERROR("Runtime::SetupVfs: Failed to register scratch device");
++  // Host folders in user_data_root for the console's utility drives, as
++  // Xenia's mount_scratch and mount_cache do. Fight Night Champion opens
++  // cache:\ at startup and records its instant replays on these drives;
++  // without them the game turns replays off.
++  auto mount_user_folder = [&](const char* mount_path, const char* folder, const char* link) {
++    auto host_path = std::filesystem::absolute(user_data_root_) / folder;
++    auto user_device =
++        std::make_unique<rex::filesystem::HostPathDevice>(mount_path, host_path, false);
++    if (!user_device->Initialize()) {
++      REXSYS_ERROR("Runtime::SetupVfs: Failed to initialize {}", host_path.string());
++    } else if (!file_system_->RegisterDevice(std::move(user_device))) {
++      REXSYS_ERROR("Runtime::SetupVfs: Failed to register {}", mount_path);
 +    } else {
-+      file_system_->RegisterSymbolicLink("scratch:", "\\SCRATCH");
-+      REXSYS_DEBUG("  Mounted {} at scratch:", abs_scratch_root.string());
++      file_system_->RegisterSymbolicLink(link, mount_path);
++      REXSYS_INFO("  Mounted {} at {}", host_path.string(), link);
++    }
++  };
++  if (!user_data_root_.empty()) {
++    if (REXCVAR_GET(mount_scratch)) {
++      mount_user_folder("\\SCRATCH", "scratch", "scratch:");
++    }
++    if (REXCVAR_GET(mount_cache)) {
++      // cache0 and cache1 first: the VFS picks the first device whose mount
++      // path starts the path, and \CACHE would also match \CACHE0.
++      mount_user_folder("\\CACHE0", "cache0", "cache0:");
++      mount_user_folder("\\CACHE1", "cache1", "cache1:");
++      mount_user_folder("\\CACHE", "cache", "cache:");
 +    }
 +  }
 +
    // Setup NullDevice for raw HDD partition accesses
    // Cache/STFC code baked into games tries reading/writing to these
    // Using a NullDevice returns success to all IO requests, allowing games
+@@ -350,9 +384,8 @@
+     REXSYS_DEBUG("  Registered NullDevice for \\Device\\Harddisk0\\{{Partition0,Cache0,Cache1}}");
+   }
+ 
+-  // NOTE: Do NOT register a device for cache: paths
+-  // Games handle "device not found" gracefully but don't handle actual device
+-  // errors (like NAME_COLLISION) well. Let cache: fail cleanly.
++  // cache: is mounted above unless mount_cache is off; then it fails cleanly
++  // with "device not found", which games handle.
+ 
+   return true;
+ }

@@ -57,10 +57,13 @@ In `patches/rexglue-sdk.patch`, `src/codegen/builders/vector.cpp`:
 - **Waiting without spinning.** Several wait loops (thread delays, GPU waits)
   yielded in a tight loop and kept CPU cores busy; they now back off to short,
   high-resolution sleeps. The timer queue blocks instead of spinning.
-- **Instant replays.** The game needs the console's `scratch:` drive for its
-  instant replays (Xenia's recommended settings for this game turn on
-  `mount_scratch` for that reason). The SDK did not mount it; it is now the
-  folder `scratch` in the user data folder (`mount_scratch`, on by default).
+- **Instant replays.** The game opens the console's `cache:` utility drive at
+  startup and needs it, and `scratch:`, for its instant replays (Xenia's
+  recommended settings for this game list both for that reason). The SDK
+  mounted neither. They are now the folders `cache`, `cache0`, `cache1` and
+  `scratch` in the user data folder (`mount_cache` and `mount_scratch`, both on
+  by default). When the game makes its own link for one of these drives, the
+  existing one is kept, as in Xenia.
 - **USB camera module.** The Xbox Live Vision functions the game imports are
   built in.
 
