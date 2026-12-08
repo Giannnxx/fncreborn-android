@@ -16,14 +16,26 @@ assets.** You need your own disc: the app installs the game's files from it.
 
 For the Windows version, use [FNC Reborn](https://github.com/whompay/FNCReborn).
 
+**[Known issues](#known-issues)** · [Installing](#installing) ·
+[Building](#building) · [Playing](#playing) · [Settings](#settings)
+
 ## Status
 
 Tested on a Retroid Pocket 6. Gameplay runs fine.
 
-### Known issues
+## Known issues
 
-- Now and then Android shows "FNC Reborn isn't responding" while the game keeps
-  playing normally. Tap **Wait**; the game is not affected.
+> [!WARNING]
+> Read these before reporting a bug.
+
+| Issue | What to do |
+|---|---|
+| Now and then Android shows "FNC Reborn isn't responding" while the game keeps playing normally. | Tap **Wait**. The game is not affected. |
+| Above 30 fps the fight logic runs more often than it was made for, and knockouts happen noticeably more often. | Keep **Frame rate limit** at 30. |
+| The sound is occasionally 1.5 to 2 seconds behind the picture. A fix is being tested. | Restart the game if it happens. |
+| With **Texture readback: fast**, the fighters and the ring ropes can disappear for a moment. | Use **careful**, the default. |
+| Uninstalling the app also removes the installed game files. | Select your disc image again after reinstalling. |
+| The Settings screen has no **DISPLAY** tab. | On Android the display settings are in the launcher (see [Settings](#settings)). FNC Reborn is a port of the original game, not a gameplay or roster mod. |
 
 ## Requirements
 
