@@ -36,7 +36,6 @@ Tested on a Retroid Pocket 6. Gameplay runs fine.
 | With **Texture readback: fast**, the fighters and the ring ropes can disappear for a moment. | Use **careful**, the default. |
 | Uninstalling the app also removes the installed game files. | Select your disc image again after reinstalling. |
 | The Settings screen has no **DISPLAY** tab. | On Android the display settings are in the launcher (see [Settings](#settings)). FNC Reborn is a port of the original game, not a gameplay or roster mod. |
-| Instant replays don't play. | A fix is being tested. |
 
 ## Requirements
 
