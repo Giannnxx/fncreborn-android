@@ -37,10 +37,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.fncreborn.android.data.EnvVarEntry
+import io.github.fncreborn.android.data.EnvVarRepository
 import io.github.fncreborn.android.data.GameSettings
 import io.github.fncreborn.android.data.GpuDriver
 import io.github.fncreborn.android.data.LauncherPreferences
 import io.github.fncreborn.android.data.Storage
+import io.github.fncreborn.android.data.TouchControlsConfig
+import io.github.fncreborn.android.data.TouchControlsRepository
 import io.github.fncreborn.android.ui.components.FncActionButton
 import io.github.fncreborn.android.ui.components.FncHeroHeader
 import io.github.fncreborn.android.ui.theme.BeltGold
@@ -50,11 +54,13 @@ import io.github.fncreborn.android.ui.theme.RingBackground
 import io.github.fncreborn.android.ui.theme.RingBorder
 import io.github.fncreborn.android.ui.theme.RingSurface
 import io.github.fncreborn.android.ui.theme.TapeCream
+import io.github.fncreborn.android.ui.touch.TouchOverlayCanvas
 import java.io.File
 
 /**
  * Configures the native ReXGlue runtime environment variables (FNC_HOME, FNC_GAME,
- * Vulkan driver hooks, SDL audio driver, TU_DEBUG) and hosts the game launch.
+ * Vulkan driver hooks, SDL audio driver, TU_DEBUG, and user-defined custom variables)
+ * and hosts the game launch with customizable touch controls & macro overlay.
  *
  * TODO: When building with prebuilt ReXGlue C++ libraries (librexruntime.so, libmain.so)
  * and SDL3 Android Java sources via scripts/build-android.sh, extend SDLActivity and
@@ -74,6 +80,9 @@ class GameActivity : ComponentActivity() {
         val audioDriver = LauncherPreferences.audioDriver(this)
         val turnipMode = GpuDriver.turnipMode(this)
         val showFps = LauncherPreferences.showFps(this)
+        val customEnvVars = EnvVarRepository.load(this).filter { it.enabled && it.key.isNotBlank() }
+        val touchOverlayEnabled = LauncherPreferences.isTouchOverlayEnabled(this)
+        val touchConfig = TouchControlsRepository.load(this)
 
         try {
             Os.setenv("FNC_HOME", homePath, true)
@@ -91,6 +100,9 @@ class GameActivity : ComponentActivity() {
             }
             if (turnipMode.isNotEmpty()) {
                 Os.setenv("TU_DEBUG", turnipMode, true)
+            }
+            customEnvVars.forEach { entry ->
+                Os.setenv(entry.key, entry.value, true)
             }
         } catch (e: ErrnoException) {
             Log.e("FNCReborn", "Could not pass settings to the game", e)
@@ -117,6 +129,9 @@ class GameActivity : ComponentActivity() {
                     upscaler = upscaler.uppercase(),
                     audioDriver = if (audioDriver.isEmpty()) "AAudio" else "OpenSL ES",
                     driverName = driverName,
+                    customEnvVars = customEnvVars,
+                    touchOverlayEnabled = touchOverlayEnabled,
+                    touchConfig = touchConfig,
                     onReturn = { finish() }
                 )
             }
@@ -135,6 +150,9 @@ private fun GameHostScreen(
     upscaler: String,
     audioDriver: String,
     driverName: String,
+    customEnvVars: List<EnvVarEntry>,
+    touchOverlayEnabled: Boolean,
+    touchConfig: TouchControlsConfig,
     onReturn: () -> Unit
 ) {
     Box(
@@ -198,6 +216,9 @@ private fun GameHostScreen(
                     LaunchEnvRow("Graphics", "$resolution @ $fpsCap fps ($upscaler)")
                     LaunchEnvRow("Audio", audioDriver)
                     LaunchEnvRow("GPU Driver", driverName)
+                    customEnvVars.forEach { entry ->
+                        LaunchEnvRow(entry.key, entry.value.ifEmpty { "(empty)" })
+                    }
                 }
             }
 
@@ -207,6 +228,18 @@ private fun GameHostScreen(
                 primary = true,
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                 testTag = "game_return_button"
+            )
+        }
+
+        if (touchOverlayEnabled) {
+            TouchOverlayCanvas(
+                controls = touchConfig.controls,
+                macros = touchConfig.macros,
+                isEditMode = false,
+                showLiveInputHud = true,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("game_touch_overlay")
             )
         }
     }

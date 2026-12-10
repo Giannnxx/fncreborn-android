@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.fncreborn.android.GameActivity
+import io.github.fncreborn.android.data.EnvVarRepository
 import io.github.fncreborn.android.data.GameSettings
 import io.github.fncreborn.android.data.GpuDriver
 import io.github.fncreborn.android.data.IsoInstaller
@@ -47,7 +48,9 @@ data class LauncherUiState(
     val audioBufferFrames: Int = 2048,
     val turnipModeLabel: String = "automatic",
     val audioDumpSeconds: Int = 0,
-    val profilerEnabled: Boolean = false
+    val profilerEnabled: Boolean = false,
+    val touchOverlayEnabled: Boolean = true,
+    val enabledEnvVarCount: Int = 0
 )
 
 class LauncherViewModel(application: Application) : AndroidViewModel(application) {
@@ -112,7 +115,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 audioBufferFrames = GameSettings.get(context, GameSettings.AUDIO_BUFFER, AUDIO_BUFFERS[0]),
                 turnipModeLabel = TURNIP_MODES[turnipIdx].second,
                 audioDumpSeconds = GameSettings.get(context, GameSettings.AUDIO_DUMP_SECONDS, 0),
-                profilerEnabled = GameSettings.getFlag(context, GameSettings.PROFILE, false)
+                profilerEnabled = GameSettings.getFlag(context, GameSettings.PROFILE, false),
+                touchOverlayEnabled = LauncherPreferences.isTouchOverlayEnabled(context),
+                enabledEnvVarCount = EnvVarRepository.load(context).count { it.enabled }
             )
         }
     }
@@ -286,6 +291,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             GameSettings.setFlag(context, GameSettings.PROFILE, on)
             GameSettings.setFlag(context, GameSettings.GPU_TIMING, on)
         }
+    }
+
+    fun toggleTouchOverlay() {
+        val context = getApplication<Application>()
+        LauncherPreferences.setTouchOverlayEnabled(
+            context,
+            !LauncherPreferences.isTouchOverlayEnabled(context)
+        )
+        refresh()
     }
 
     fun prepareAndLaunchGame(onReadyToLaunch: (Intent) -> Unit) {

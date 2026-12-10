@@ -7,3 +7,9 @@ data object LauncherRoute
 
 @Serializable
 data object ControlsRoute
+
+@Serializable
+data object EnvVarsRoute
+
+@Serializable
+data object TouchEditorRoute

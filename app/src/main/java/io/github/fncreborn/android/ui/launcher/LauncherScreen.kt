@@ -37,6 +37,8 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -75,7 +77,9 @@ import io.github.fncreborn.android.ui.theme.WarningAmber
 @Composable
 fun LauncherScreen(
     viewModel: LauncherViewModel,
-    onOpenControls: () -> Unit
+    onOpenControls: () -> Unit,
+    onOpenTouchEditor: () -> Unit,
+    onOpenEnvVars: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -179,6 +183,8 @@ fun LauncherScreen(
                                 state = state,
                                 viewModel = viewModel,
                                 onOpenControls = onOpenControls,
+                                onOpenTouchEditor = onOpenTouchEditor,
+                                onOpenEnvVars = onOpenEnvVars,
                                 onPickDriver = { driverPicker.launch(arrayOf("*/*")) }
                             )
                         }
@@ -215,6 +221,8 @@ fun LauncherScreen(
                             state = state,
                             viewModel = viewModel,
                             onOpenControls = onOpenControls,
+                            onOpenTouchEditor = onOpenTouchEditor,
+                            onOpenEnvVars = onOpenEnvVars,
                             onPickDriver = { driverPicker.launch(arrayOf("*/*")) }
                         )
                     }
@@ -402,6 +410,8 @@ private fun SettingsSectionsBlock(
     state: LauncherUiState,
     viewModel: LauncherViewModel,
     onOpenControls: () -> Unit,
+    onOpenTouchEditor: () -> Unit,
+    onOpenEnvVars: () -> Unit,
     onPickDriver: () -> Unit
 ) {
     val rowsEnabled = !state.isInstalling
@@ -495,6 +505,21 @@ private fun SettingsSectionsBlock(
             title = stringResource(R.string.section_controls),
             icon = Icons.Rounded.SportsEsports
         )
+        FncSettingRow(
+            label = stringResource(R.string.setting_touch_overlay),
+            value = if (state.touchOverlayEnabled) "On" else "Off",
+            note = "Resizable up to 1000%, movable & custom macros",
+            enabled = rowsEnabled,
+            onClick = { viewModel.toggleTouchOverlay() },
+            testTag = "setting_touch_overlay"
+        )
+        FncActionButton(
+            label = stringResource(R.string.action_customize_touch),
+            onClick = onOpenTouchEditor,
+            enabled = rowsEnabled,
+            icon = Icons.Rounded.TouchApp,
+            testTag = "customize_touch_button"
+        )
         FncActionButton(
             label = stringResource(R.string.action_remap_buttons),
             onClick = onOpenControls,
@@ -553,6 +578,15 @@ private fun SettingsSectionsBlock(
             enabled = rowsEnabled,
             onClick = { viewModel.toggleProfiler() },
             testTag = "setting_profiler"
+        )
+        FncSettingRow(
+            label = stringResource(R.string.action_env_vars),
+            value = if (state.enabledEnvVarCount > 0) "${state.enabledEnvVarCount} active" else "None",
+            note = "Inject custom environment variables at game launch",
+            enabled = rowsEnabled,
+            icon = Icons.Rounded.Terminal,
+            onClick = onOpenEnvVars,
+            testTag = "env_vars_button"
         )
     }
 }

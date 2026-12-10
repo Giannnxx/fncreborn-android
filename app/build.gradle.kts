@@ -52,6 +52,25 @@ android {
             useLegacyPackaging = true
         }
     }
+
+    sourceSets {
+        getByName("main") {
+            jniLibs.directories.add(
+                layout.buildDirectory.dir("generated/rootJniLibs").get().asFile.absolutePath
+            )
+        }
+    }
+}
+
+val stageRootNativeLibs = tasks.register<Copy>("stageRootNativeLibs") {
+    from(rootDir) {
+        include("*.so")
+    }
+    into(layout.buildDirectory.dir("generated/rootJniLibs/arm64-v8a"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(stageRootNativeLibs)
 }
 
 dependencies {

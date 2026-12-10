@@ -22,6 +22,25 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Fetch native .so libraries from Google Drive
+        run: |
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          python3 -m pip install -q gdown
+          if gdown --fuzzy "https://drive.google.com/uc?id=1VudC387N4k5OCONZLovxGEV9Kziaor9E" -O /tmp/native_libs.bin; then
+            mkdir -p /tmp/native_extract
+            if unzip -qo /tmp/native_libs.bin -d /tmp/native_extract 2>/dev/null; then
+              find /tmp/native_extract -type f -name '*.so' -exec cp -f {} app/src/main/jniLibs/arm64-v8a/ \;
+              if find /tmp/native_extract -type d -path '*/org/libsdl/app' | grep -q .; then
+                mkdir -p app/src/main/java/org/libsdl/app
+                find /tmp/native_extract -type f -path '*/org/libsdl/app/*.java' -exec cp -f {} app/src/main/java/org/libsdl/app/ \;
+              fi
+            else
+              echo "Downloaded archive was not a zip; skipping automatic extraction."
+            fi
+          else
+            echo "Warning: could not download native libs archive from Google Drive."
+          fi
+
       - name: Set up Android SDK & accept licenses
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"

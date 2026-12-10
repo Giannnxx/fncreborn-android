@@ -6,6 +6,9 @@
     <string name="cd_hero_banner">Boxing ring arena under crimson and gold spotlights</string>
     <string name="cd_back">Navigate back</string>
     <string name="cd_gamepad">Controller remapping</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_add">Add</string>
 
     <string name="status_installing">Installing the game files…</string>
     <string name="status_installing_progress">Installing the game files… %1$d of %2$d MB</string>
@@ -22,9 +25,13 @@
     <string name="action_select_iso">Select disc image (.iso)</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_remap_buttons">Remap buttons</string>
+    <string name="action_customize_touch">Customize touch controls &amp; macros</string>
+    <string name="action_env_vars">Environment variables</string>
     <string name="action_install_driver">Install GPU driver (.zip)</string>
     <string name="action_use_system_driver">Use the system GPU driver</string>
     <string name="action_done">Done</string>
+    <string name="action_save">Save</string>
+    <string name="action_reset">Reset</string>
     <string name="action_return_launcher">Return to launcher</string>
 
     <string name="section_graphics">Graphics</string>
@@ -42,6 +49,7 @@
     <string name="setting_audio_output">Audio output</string>
     <string name="setting_audio_buffer">Audio buffer</string>
     <string name="setting_turnip_mode">Turnip rendering</string>
+    <string name="setting_touch_overlay">Touch controls overlay</string>
     <string name="setting_record_audio">Record game audio</string>
     <string name="setting_profiler">Profiler</string>
 
@@ -53,6 +61,23 @@
     <string name="controls_nintendo_layout">Nintendo layout (swap A/B and X/Y)</string>
     <string name="controls_hint_idle">Choose a game button, then press the controller button to use for it.</string>
     <string name="controls_hint_listening">Press the controller button that should act as %1$s. Touch the screen to cancel.</string>
+
+    <string name="env_title">Environment Variables</string>
+    <string name="env_subtitle">Custom variables passed via Os.setenv when the game launches</string>
+    <string name="env_add_variable">Add environment variable</string>
+    <string name="env_presets">Quick presets</string>
+    <string name="env_custom_list">Custom variables</string>
+    <string name="env_empty">No custom environment variables yet. Add one below or pick a preset.</string>
+    <string name="env_key_label">Variable name (e.g. TU_DEBUG)</string>
+    <string name="env_value_label">Value</string>
+
+    <string name="touch_editor_title">Touch Layout &amp; Macros</string>
+    <string name="touch_add_control">Add</string>
+    <string name="touch_macros">Macros</string>
+    <string name="touch_test_mode">Test</string>
+    <string name="touch_edit_mode">Edit</string>
+    <string name="touch_saved_badge">Saved</string>
+    <string name="touch_unsaved_badge">Unsaved</string>
 
     <string name="game_runtime_missing_title">Native Game Runtime Not Bundled</string>
     <string name="game_runtime_missing_body">Environment variables and FNCReborn.toml have been prepared for launch.\n\nTo run Fight Night Champion in-app, build the ReXGlue SDK and statically recompiled game libraries (librexruntime.so and libmain.so) using scripts/build-android.sh from your own legally dumped disc.</string>

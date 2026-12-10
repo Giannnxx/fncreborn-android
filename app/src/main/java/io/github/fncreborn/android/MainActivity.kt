@@ -14,15 +14,23 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.fncreborn.android.ui.controls.ControlsScreen
 import io.github.fncreborn.android.ui.controls.ControlsViewModel
+import io.github.fncreborn.android.ui.env.EnvVarsScreen
+import io.github.fncreborn.android.ui.env.EnvVarsViewModel
 import io.github.fncreborn.android.ui.launcher.LauncherScreen
 import io.github.fncreborn.android.ui.launcher.LauncherViewModel
 import io.github.fncreborn.android.ui.navigation.ControlsRoute
+import io.github.fncreborn.android.ui.navigation.EnvVarsRoute
 import io.github.fncreborn.android.ui.navigation.LauncherRoute
+import io.github.fncreborn.android.ui.navigation.TouchEditorRoute
 import io.github.fncreborn.android.ui.theme.FncRebornTheme
+import io.github.fncreborn.android.ui.touch.TouchEditorScreen
+import io.github.fncreborn.android.ui.touch.TouchEditorViewModel
 
 class MainActivity : ComponentActivity() {
     private val launcherViewModel: LauncherViewModel by viewModels()
     private val controlsViewModel: ControlsViewModel by viewModels()
+    private val envVarsViewModel: EnvVarsViewModel by viewModels()
+    private val touchEditorViewModel: TouchEditorViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,12 +70,34 @@ class MainActivity : ComponentActivity() {
                             viewModel = launcherViewModel,
                             onOpenControls = {
                                 navController.navigate(ControlsRoute)
+                            },
+                            onOpenTouchEditor = {
+                                navController.navigate(TouchEditorRoute)
+                            },
+                            onOpenEnvVars = {
+                                navController.navigate(EnvVarsRoute)
                             }
                         )
                     }
                     composable<ControlsRoute> {
                         ControlsScreen(
                             viewModel = controlsViewModel,
+                            onDone = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                    composable<EnvVarsRoute> {
+                        EnvVarsScreen(
+                            viewModel = envVarsViewModel,
+                            onDone = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                    composable<TouchEditorRoute> {
+                        TouchEditorScreen(
+                            viewModel = touchEditorViewModel,
                             onDone = {
                                 navController.popBackStack()
                             }
