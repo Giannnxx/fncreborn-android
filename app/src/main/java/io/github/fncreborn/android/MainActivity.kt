@@ -1,0 +1,73 @@
+package io.github.fncreborn.android
+
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.MotionEvent
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import io.github.fncreborn.android.ui.controls.ControlsScreen
+import io.github.fncreborn.android.ui.controls.ControlsViewModel
+import io.github.fncreborn.android.ui.launcher.LauncherScreen
+import io.github.fncreborn.android.ui.launcher.LauncherViewModel
+import io.github.fncreborn.android.ui.navigation.ControlsRoute
+import io.github.fncreborn.android.ui.navigation.LauncherRoute
+import io.github.fncreborn.android.ui.theme.FncRebornTheme
+
+class MainActivity : ComponentActivity() {
+    private val launcherViewModel: LauncherViewModel by viewModels()
+    private val controlsViewModel: ControlsViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
+        setContent {
+            FncRebornTheme {
+                val navController = rememberNavController()
+                NavHost(
+                    navController = navController,
+                    startDestination = LauncherRoute
+                ) {
+                    composable<LauncherRoute> {
+                        LauncherScreen(
+                            viewModel = launcherViewModel,
+                            onOpenControls = {
+                                navController.navigate(ControlsRoute)
+                            }
+                        )
+                    }
+                    composable<ControlsRoute> {
+                        ControlsScreen(
+                            viewModel = controlsViewModel,
+                            onDone = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (controlsViewModel.handleKeyEvent(event)) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (controlsViewModel.handleGenericMotionEvent(event)) {
+            return true
+        }
+        return super.dispatchGenericMotionEvent(event)
+    }
+}

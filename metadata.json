@@ -1,0 +1,6 @@
+{
+  "name": "FNC Reborn",
+  "description": "Android launcher, Xbox 360 disc installer, graphics and audio configurator, custom GPU driver manager, and controller remapper for Fight Night Champion Reborn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

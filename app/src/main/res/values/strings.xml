@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FNC Reborn</string>
+    <string name="app_subtitle">Fight Night Champion for Android</string>
+    <string name="cd_app_icon">FNC Reborn boxing glove emblem</string>
+    <string name="cd_hero_banner">Boxing ring arena under crimson and gold spotlights</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_gamepad">Controller remapping</string>
+
+    <string name="status_installing">Installing the game files…</string>
+    <string name="status_installing_progress">Installing the game files… %1$d of %2$d MB</string>
+    <string name="status_ready">Ready to play.</string>
+    <string name="status_not_installed">Game files not installed yet.\n\nSelect the disc image (.iso) of your own copy of Fight Night Champion for Xbox 360 (USA, Europe). The game files are copied into the app\'s private storage; about 5.5 GB is needed.</string>
+    <string name="status_old_copy_unused">An older copy of the game files is in\n%1$s\nIt is no longer used; delete it to free the space.</string>
+    <string name="status_old_copy_reinstall">An older copy of the game files is in\n%1$s\nThis version reads them from private storage, so select your disc image again. Afterwards you can delete the old folder.</string>
+    <string name="status_no_file_access">Without file access, saves, settings and the log are kept in the app\'s own folder, which file managers cannot open.</string>
+    <string name="status_gpu_driver">GPU driver: %1$s</string>
+    <string name="gpu_system_driver">system driver</string>
+
+    <string name="action_start_game">Start game</string>
+    <string name="action_allow_file_access">Allow file access</string>
+    <string name="action_select_iso">Select disc image (.iso)</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_remap_buttons">Remap buttons</string>
+    <string name="action_install_driver">Install GPU driver (.zip)</string>
+    <string name="action_use_system_driver">Use the system GPU driver</string>
+    <string name="action_done">Done</string>
+    <string name="action_return_launcher">Return to launcher</string>
+
+    <string name="section_graphics">Graphics</string>
+    <string name="section_audio">Audio</string>
+    <string name="section_controls">Controls</string>
+    <string name="section_gpu_driver">GPU driver</string>
+    <string name="section_diagnostics">Diagnostics</string>
+
+    <string name="setting_frame_rate">Frame rate limit</string>
+    <string name="setting_resolution">Rendering resolution</string>
+    <string name="setting_upscaling">Upscaling</string>
+    <string name="setting_queued_frames">Frames queued for the GPU</string>
+    <string name="setting_readback">Texture readback</string>
+    <string name="setting_fps_counter">Frame rate counter</string>
+    <string name="setting_audio_output">Audio output</string>
+    <string name="setting_audio_buffer">Audio buffer</string>
+    <string name="setting_turnip_mode">Turnip rendering</string>
+    <string name="setting_record_audio">Record game audio</string>
+    <string name="setting_profiler">Profiler</string>
+
+    <string name="controls_title">Controls</string>
+    <string name="controls_subtitle">Which controller button acts as which game button</string>
+    <string name="controls_section_layout">Layout</string>
+    <string name="controls_section_buttons">Buttons</string>
+    <string name="controls_xbox_layout">Xbox layout (default)</string>
+    <string name="controls_nintendo_layout">Nintendo layout (swap A/B and X/Y)</string>
+    <string name="controls_hint_idle">Choose a game button, then press the controller button to use for it.</string>
+    <string name="controls_hint_listening">Press the controller button that should act as %1$s. Touch the screen to cancel.</string>
+
+    <string name="game_runtime_missing_title">Native Game Runtime Not Bundled</string>
+    <string name="game_runtime_missing_body">Environment variables and FNCReborn.toml have been prepared for launch.\n\nTo run Fight Night Champion in-app, build the ReXGlue SDK and statically recompiled game libraries (librexruntime.so and libmain.so) using scripts/build-android.sh from your own legally dumped disc.</string>
+</resources>
