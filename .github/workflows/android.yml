@@ -27,7 +27,11 @@ jobs:
 
       - name: Install Android SDK 36 platform and build tools
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
+          SDKMGR="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if ! command -v sdkmanager >/dev/null 2>&1 && [ -x "$SDKMGR" ]; then
+            export PATH="$(dirname "$SDKMGR"):$PATH"
+          fi
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Ensure debug keystore exists

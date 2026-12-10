@@ -3,6 +3,7 @@ package io.github.fncreborn.android
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -29,6 +30,26 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
+
+        val originalCallback = window.callback
+        if (originalCallback != null) {
+            window.callback = object : Window.Callback by originalCallback {
+                override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                    if (controlsViewModel.handleKeyEvent(event)) {
+                        return true
+                    }
+                    return originalCallback.dispatchKeyEvent(event)
+                }
+
+                override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+                    if (controlsViewModel.handleGenericMotionEvent(event)) {
+                        return true
+                    }
+                    return originalCallback.dispatchGenericMotionEvent(event)
+                }
+            }
+        }
+
         setContent {
             FncRebornTheme {
                 val navController = rememberNavController()
@@ -55,19 +76,5 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (controlsViewModel.handleKeyEvent(event)) {
-            return true
-        }
-        return super.dispatchKeyEvent(event)
-    }
-
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
-        if (controlsViewModel.handleGenericMotionEvent(event)) {
-            return true
-        }
-        return super.dispatchGenericMotionEvent(event)
     }
 }
