@@ -80,18 +80,6 @@ fun ControlsScreen(
             .fillMaxSize()
             .background(RingBackground)
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .pointerInput(isListening) {
-                if (isListening) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            if (event.changes.any { it.pressed && !it.previousPressed }) {
-                                viewModel.cancelListening()
-                            }
-                        }
-                    }
-                }
-            }
     ) {
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -225,6 +213,25 @@ fun ControlsScreen(
                     testTag = "controls_done_button"
                 )
             }
+        }
+
+        if (isListening) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                if (event.changes.any { it.pressed && !it.previousPressed }) {
+                                    event.changes.forEach { it.consume() }
+                                    viewModel.cancelListening()
+                                }
+                            }
+                        }
+                    }
+                    .testTag("controls_listening_cancel_overlay")
+            )
         }
     }
 }
