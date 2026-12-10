@@ -79,6 +79,8 @@
     <string name="touch_saved_badge">Saved</string>
     <string name="touch_unsaved_badge">Unsaved</string>
 
+    <string name="game_runtime_ready_title">Native ARM64 Libraries Bundled</string>
+    <string name="game_runtime_ready_body">libmain.so, librexruntime.so, librexgpu-xenos.so, and AdrenoTools hooks are packaged in this APK and ready for SDL3 launch.</string>
     <string name="game_runtime_missing_title">Native Game Runtime Not Bundled</string>
     <string name="game_runtime_missing_body">Environment variables and FNCReborn.toml have been prepared for launch.\n\nTo run Fight Night Champion in-app, build the ReXGlue SDK and statically recompiled game libraries (librexruntime.so and libmain.so) using scripts/build-android.sh from your own legally dumped disc.</string>
 </resources>

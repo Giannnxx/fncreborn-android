@@ -28,14 +28,14 @@ jobs:
           python3 -m pip install -q gdown
           if gdown --fuzzy "https://drive.google.com/uc?id=1VudC387N4k5OCONZLovxGEV9Kziaor9E" -O /tmp/native_libs.bin; then
             mkdir -p /tmp/native_extract
-            if unzip -qo /tmp/native_libs.bin -d /tmp/native_extract 2>/dev/null; then
+            if 7z x -y /tmp/native_libs.bin -o/tmp/native_extract >/dev/null 2>&1 || unzip -qo /tmp/native_libs.bin -d /tmp/native_extract 2>/dev/null; then
               find /tmp/native_extract -type f -name '*.so' -exec cp -f {} app/src/main/jniLibs/arm64-v8a/ \;
               if find /tmp/native_extract -type d -path '*/org/libsdl/app' | grep -q .; then
                 mkdir -p app/src/main/java/org/libsdl/app
                 find /tmp/native_extract -type f -path '*/org/libsdl/app/*.java' -exec cp -f {} app/src/main/java/org/libsdl/app/ \;
               fi
             else
-              echo "Downloaded archive was not a zip; skipping automatic extraction."
+              echo "Downloaded archive format could not be extracted; Gradle fetchNativeLibs will also check during build."
             fi
           else
             echo "Warning: could not download native libs archive from Google Drive."

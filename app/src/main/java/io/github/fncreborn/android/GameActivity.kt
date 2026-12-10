@@ -198,7 +198,7 @@ private fun GameHostScreen(
                 ) {
                     Text(
                         text = if (hasNativeRuntime) {
-                            "Native libraries detected"
+                            stringResource(R.string.game_runtime_ready_title)
                         } else {
                             stringResource(R.string.game_runtime_missing_title)
                         },
@@ -206,7 +206,11 @@ private fun GameHostScreen(
                         color = BeltGold
                     )
                     Text(
-                        text = stringResource(R.string.game_runtime_missing_body),
+                        text = if (hasNativeRuntime) {
+                            stringResource(R.string.game_runtime_ready_body)
+                        } else {
+                            stringResource(R.string.game_runtime_missing_body)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = TapeCream
                     )
