@@ -70,7 +70,7 @@ object GameSettings {
         var text = String(Files.readAllBytes(configFile.toPath()), StandardCharsets.UTF_8)
         val matcher = textPattern(key).matcher(text)
         text = if (matcher.find()) {
-            matcher.replaceFirst(Matcher.quoteReplacement(matcher.group(1) + "\"" + value + "\""))
+            matcher.replaceFirst(Matcher.quoteReplacement(matcher.group(1).orEmpty() + "\"" + value + "\""))
         } else {
             text + (if (text.endsWith("\n")) "" else "\n") + key + " = \"" + value + "\"\n"
         }
@@ -85,7 +85,7 @@ object GameSettings {
         var text = String(Files.readAllBytes(configFile.toPath()), StandardCharsets.UTF_8)
         val matcher = intPattern(key).matcher(text)
         text = if (matcher.find()) {
-            matcher.replaceFirst(Matcher.quoteReplacement(matcher.group(1) + value))
+            matcher.replaceFirst(Matcher.quoteReplacement(matcher.group(1).orEmpty() + value))
         } else {
             text + (if (text.endsWith("\n")) "" else "\n") + key + " = " + value + "\n"
         }
@@ -111,7 +111,7 @@ object GameSettings {
         var text = String(Files.readAllBytes(configFile.toPath()), StandardCharsets.UTF_8)
         val matcher = flagPattern(key).matcher(text)
         text = if (matcher.find()) {
-            matcher.replaceFirst(Matcher.quoteReplacement(matcher.group(1) + value))
+            matcher.replaceFirst(Matcher.quoteReplacement(matcher.group(1).orEmpty() + value))
         } else {
             text + (if (text.endsWith("\n")) "" else "\n") + key + " = " + value + "\n"
         }
