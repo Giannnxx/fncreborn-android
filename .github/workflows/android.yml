@@ -22,17 +22,14 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 36 platform and build tools
+      - name: Set up Android SDK & accept licenses
         run: |
-          SDKMGR="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
-          if ! command -v sdkmanager >/dev/null 2>&1 && [ -x "$SDKMGR" ]; then
-            export PATH="$(dirname "$SDKMGR"):$PATH"
-          fi
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$SDK_DIR/licenses"
+          printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e\n' > "$SDK_DIR/licenses/android-sdk-license"
+          printf '\n84831b9409646a918e30573bab4c9c91346d8abd\n' > "$SDK_DIR/licenses/android-sdk-preview-license"
 
       - name: Ensure debug keystore exists
         run: |
@@ -47,13 +44,13 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Run unit tests and build Debug APK
+      - name: Run unit tests, lint, and build Debug APK
         run: |
-          if [ -f gradlew ]; then
+          if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x gradlew
-            ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+            ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
           else
-            gradle :app:testDebugUnitTest :app:assembleDebug --no-daemon
+            gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
           fi
 
       - name: Upload Debug APK artifact
