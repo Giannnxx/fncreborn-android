@@ -22,6 +22,10 @@ installer/target/
 config/generated/
 
 # Android build outputs
+/.gradle/
+/app/build/
+/local.properties
+/.build-outputs/
 /android/.gradle/
 /android/app/build/
 /android/local.properties
