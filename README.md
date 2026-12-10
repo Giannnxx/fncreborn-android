@@ -14,7 +14,12 @@ A modern Kotlin and Jetpack Compose rewrite of the **FNC Reborn** Android launch
 
 ## Native Runtime Note
 
-This repository contains the pure Kotlin/Jetpack Compose Android application. `GameActivity` configures the required environment variables (`FNC_HOME`, `FNC_GAME`, `REX_VULKAN_DRIVER_*`, `SDL_AUDIO_DRIVER`, `TU_DEBUG`) and checks for `librexruntime.so` and `libmain.so` in `nativeLibraryDir`. Running the statically recompiled Xbox 360 executable requires bundling the prebuilt ReXGlue SDK and game shared libraries built separately.
+This repository contains the pure Kotlin/Jetpack Compose Android application. `GameActivity` configures the required environment variables (`FNC_HOME`, `FNC_GAME`, `REX_VULKAN_DRIVER_*`, `SDL_AUDIO_DRIVER`, `TU_DEBUG`) and checks for `librexruntime.so` and `libmain.so` in `nativeLibraryDir`.
+
+To run the statically recompiled game:
+1. Extract the ARM64 `.so` libraries (`libc++_shared.so`, `librexruntime.so`, `libmain.so`, `librexgpu-xenos.so`, and AdrenoTools hook libraries) into `app/src/main/jniLibs/arm64-v8a/`.
+2. Add SDL3's `org.libsdl.app` Java classes (`SDLActivity`, etc.) into `app/src/main/java/org/libsdl/app/`.
+3. Update `GameActivity` to extend `SDLActivity` and return `arrayOf("c++_shared", "rexruntime", "main")` from `getLibraries()`.
 
 ## Building
 

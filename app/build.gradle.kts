@@ -44,6 +44,14 @@ android {
         compose = true
         buildConfig = true
     }
+
+    packaging {
+        jniLibs {
+            // ReXGlue loads librexgpu-xenos.so and libadrenotools hook libraries
+            // by file path from nativeLibraryDir, so .so libs must be unpacked.
+            useLegacyPackaging = true
+        }
+    }
 }
 
 dependencies {
